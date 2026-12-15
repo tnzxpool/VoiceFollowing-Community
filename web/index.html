@@ -1,0 +1,234 @@
+<!-- SPDX-FileCopyrightText: 2026 Voice Following Project contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Voice Following — Performance</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="file-mode-notice" id="file-mode-notice" role="alertdialog" aria-labelledby="file-mode-title" aria-describedby="file-mode-description" hidden>
+    <div class="file-mode-card">
+      <span class="file-mode-kicker">AVVIO LOCALE RICHIESTO</span>
+      <div class="file-mode-mark" aria-hidden="true">VF</div>
+      <h1 id="file-mode-title">Questa pagina da sola non è l’applicazione</h1>
+      <p id="file-mode-description">Microfono e modello acustico funzionano attraverso il programma locale. Aprendo <strong>index.html</strong> direttamente, il browser non può raggiungere il motore.</p>
+      <ol>
+        <li>Chiudi questa scheda.</li>
+        <li>Apri <code>H:\VoiceFollowing\dist\VoiceFollowingDemo.exe</code>.</li>
+        <li>Attendi l’apertura automatica, poi premi <strong>Avvia</strong>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <header class="appbar">
+      <div class="appbar-start">
+        <button class="icon-button" id="menu-toggle" aria-label="Apri menu" aria-expanded="false" aria-controls="app-drawer"><span class="menu-glyph" aria-hidden="true"></span></button>
+        <button class="brand" data-nav="stage" aria-label="Torna alla performance">
+          <span class="brand-mark" aria-hidden="true">VF</span>
+          <span class="brand-copy"><strong>Voice Following</strong><small>Performance locale</small></span>
+        </button>
+      </div>
+      <div class="now-playing" aria-live="polite">
+        <small>ORA IN SCENA</small>
+        <strong id="header-song-title">Demo voice-following</strong>
+      </div>
+      <div class="appbar-actions">
+        <button class="compact-button" id="setlist-toggle" type="button"><span aria-hidden="true">≡</span><span class="action-label">Scaletta</span><b id="setlist-count">1/3</b></button>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Attiva tema scuro" title="Cambia tema"><span aria-hidden="true">◐</span></button>
+        <button class="icon-button" id="fullscreen-toggle" type="button" aria-label="Vai a tutto schermo" title="Tutto schermo"><span aria-hidden="true">⛶</span></button>
+        <button class="icon-button" id="open-editor" type="button" aria-label="Importa brano" title="Importa brano"><span aria-hidden="true">＋</span></button>
+      </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="app-drawer" id="app-drawer" aria-label="Menu principale" aria-hidden="true">
+      <div class="drawer-head">
+        <div><small>VOICE FOLLOWING</small><strong>Controllo locale</strong></div>
+        <button class="icon-button" id="menu-close" aria-label="Chiudi menu">×</button>
+      </div>
+      <nav class="drawer-nav" aria-label="Sezioni applicazione">
+        <section class="drawer-section is-open" data-drawer-section>
+          <button class="drawer-accordion" type="button" data-drawer-toggle aria-expanded="true"><span>▶</span><strong>Live</strong><small>Scena e scaletta</small><b aria-hidden="true">⌄</b></button>
+          <div class="drawer-panel">
+            <button data-nav="stage" class="is-active"><span>▶</span><strong>Performance</strong><small>Testo e trasporto</small></button>
+            <button data-open-setlist><span>≡</span><strong>Scaletta</strong><small>Ordine dei brani</small></button>
+          </div>
+        </section>
+        <section class="drawer-section" data-drawer-section>
+          <button class="drawer-accordion" type="button" data-drawer-toggle aria-expanded="false"><span>▦</span><strong>Contenuti</strong><small>Archivio locale</small><b aria-hidden="true">⌄</b></button>
+          <div class="drawer-panel" hidden>
+            <button data-nav="library"><span>▦</span><strong>Libreria</strong><small>Import locale</small></button>
+          </div>
+        </section>
+        <section class="drawer-section" data-drawer-section>
+          <button class="drawer-accordion" type="button" data-drawer-toggle aria-expanded="false"><span>⚙</span><strong>Sistema</strong><small>Preferenze e licenze</small><b aria-hidden="true">⌄</b></button>
+          <div class="drawer-panel" hidden>
+            <button data-nav="settings"><span>⚙</span><strong>Impostazioni</strong><small>Stato e timing</small></button>
+            <button data-nav="legal"><span>§</span><strong>Uso e licenze</strong><small>Informazioni separate</small></button>
+          </div>
+        </section>
+      </nav>
+      <div class="engine-card">
+        <i class="signal-dot" aria-hidden="true"></i>
+        <span><strong>Motore locale</strong><small id="health-label">Connessione…</small></span>
+        <b id="level-label">MIC</b>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="view stage-view is-active" data-view="stage">
+        <div class="stage-toolbar">
+          <div class="runtime-evidence" aria-live="polite">
+            <span id="microphone-status">Microfono fermo</span>
+            <span id="latency-status">Motore in attesa</span>
+          </div>
+          <span class="song-position" id="stage-song-position">BRANO 01 · 03</span>
+        </div>
+
+        <div class="performance-layout">
+        <article class="performance-surface">
+          <header class="performance-head">
+            <div>
+              <p class="eyebrow" id="performance-kicker">SET PILOTA · LIVE</p>
+              <h1 id="performance-title">Demo voice-following</h1>
+            </div>
+            <div class="status-group">
+              <span class="status-pill" id="status-pill" data-status="HOLD"><i></i><span>HOLD</span></span>
+              <span class="confidence"><b id="confidence-value">0%</b><small>confidenza</small></span>
+            </div>
+          </header>
+
+          <div class="stage-canvas" aria-live="polite">
+            <p class="lyric-line previous" id="previous-line">—</p>
+            <p class="lyric-line current" id="current-line">Caricamento del motore locale…</p>
+            <p class="lyric-line next" id="next-line">—</p>
+            <div class="lost-card" id="lost-card" hidden>
+              <div><strong>Segnale perso</strong><span>Il testo resta fermo finché non riprendi.</span></div>
+              <button data-command="reacquire">Riaggancia</button>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-track"><span id="progress-bar"></span></div>
+            <div class="progress-meta"><span id="position-label">Riga 1 / 1</span><span id="word-label">Parola 1 / 1</span></div>
+          </div>
+
+          <div class="transport" aria-label="Controlli performance">
+            <button data-command="previous-line" class="transport-side" aria-label="Riga precedente"><span>‹</span><small>Riga prima</small></button>
+            <button id="toggle-tracking" data-command="start" class="transport-primary"><span class="play-icon">▶</span><strong>Avvia</strong></button>
+            <button data-command="next-line" class="transport-side" aria-label="Riga successiva"><span>›</span><small>Riga dopo</small></button>
+            <button data-command="reset" class="transport-utility"><span>↺</span><small>Reset</small></button>
+          </div>
+        </article>
+
+        <aside class="context-setlist" aria-label="Scaletta in tempo reale">
+          <header><span>SCALLETTA LIVE</span><strong id="context-setlist-position">01 / 03</strong></header>
+          <div class="context-setlist-items" id="context-setlist-items"></div>
+          <button class="next-song-bar" id="next-song-bar" type="button" data-open-setlist>
+            <span class="next-label">DOPO</span>
+            <span><strong id="next-song-title">Prova palco</strong><small id="next-song-state">Pronto in scaletta</small></span>
+            <span class="next-arrow">›</span>
+          </button>
+        </aside>
+        </div>
+      </section>
+
+      <section class="view utility-view" data-view="library">
+        <div class="utility-card">
+          <p class="eyebrow">VF SONG LAB · ARCHIVIO SUL DISPOSITIVO</p>
+          <h1>Libreria locale</h1>
+          <p>I brani restano su questo telefono, tablet o computer. Puoi importare singoli file o una cartella: il catalogo viene ordinato per titolo e numera automaticamente gli omonimi.</p>
+          <div class="library-toolbar"><button class="primary-action" id="import-files" data-file-import type="button">Importa file</button><button class="secondary-action" id="import-folder" data-file-import type="button">Importa cartella</button><button class="secondary-action" data-import-song type="button">Nuovo / incolla</button><button class="secondary-action" id="export-dataset" type="button">Esporta dataset VF</button><button class="secondary-action" id="export-performance" type="button">Esporta playlist performance</button></div>
+          <input id="song-file-input" type="file" accept=".cho,.chordpro,.crd,.pro,.txt,text/plain" multiple hidden>
+          <input id="song-folder-input" type="file" accept=".cho,.chordpro,.crd,.pro,.txt,text/plain" webkitdirectory directory multiple hidden>
+          <p class="import-status" id="import-status" aria-live="polite">Formati: CHO, CHORDPRO, CRD, PRO e TXT · UTF-8, Windows-1252 e UTF-16 con BOM.</p>
+          <div class="local-library" id="local-library" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="view utility-view" data-view="settings">
+        <div class="utility-card settings-card">
+          <p class="eyebrow">CONFIGURAZIONE</p>
+          <h1>Impostazioni</h1>
+          <label><span><strong>Microfono locale</strong><small>Il PCM resta in memoria e non viene salvato</small></span><input id="mic-state" type="checkbox" disabled></label>
+          <label><span><strong>Modello acustico</strong><small>Vosk italiano, offline</small></span><input id="model-state" type="checkbox" disabled></label>
+          <label class="timing-setting" for="last-word-delay"><span><strong>Ritardo salto ultima parola</strong><small id="last-word-delay-note">Solo dopo l'ultima parola · default 200 ms</small></span><span class="timing-control"><output id="last-word-delay-value" for="last-word-delay">200 ms</output><input id="last-word-delay" type="range" min="0" max="700" step="50" value="200"></span></label>
+          <button class="setting-button" id="settings-theme"><span><strong>Aspetto</strong><small id="settings-theme-label">Tema chiaro</small></span><b>◐</b></button>
+        </div>
+      </section>
+
+      <section class="view utility-view" data-view="legal">
+        <div class="utility-card legal-card">
+          <p class="eyebrow">INFORMAZIONI SEPARATE DAL LAVORO MUSICALE</p>
+          <h1>Uso e licenze</h1>
+          <p>VoiceFollowing è uno strumento neutrale di ricerca, importazione, correzione, aggregazione, editing e performance. Il pacchetto non include repertorio musicale.</p>
+          <p>I contenuti sono scelti e forniti dall'utilizzatore. Permessi, compensi, licenze e condizioni relativi ai brani, all'esecuzione o allo sfruttamento commerciale restano responsabilità dell'utilizzatore o dell'organizzatore; VF non li gestisce e non emette verifiche legali.</p>
+          <p>Dataset e playlist vengono creati localmente. Gli URL sono riferimenti di provenienza; nessun sito viene acquisito in massa dall'interfaccia.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigazione mobile">
+      <button data-nav="stage" class="is-active"><span>▶</span><small>Live</small></button>
+      <button data-open-setlist><span>≡</span><small>Scaletta</small></button>
+      <button data-open-menu><span>☰</span><small>Menu</small></button>
+    </nav>
+  </div>
+
+  <dialog class="setlist-dialog" id="setlist-dialog">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div><p class="eyebrow">ORDINE DI ESIBIZIONE</p><h2>Scaletta</h2></div>
+        <button class="icon-button" value="cancel" data-close-dialog="setlist-dialog" aria-label="Chiudi">×</button>
+      </header>
+      <div class="setlist-summary"><span id="setlist-summary">3 brani · 1 in scena</span><b id="setlist-play-state">Pronta</b></div>
+      <div class="setlist-items" id="setlist-items"></div>
+      <footer class="dialog-footer"><button class="secondary-action" id="setlist-import">＋ Importa brano</button><span>Il successivo viene preparato, non avviato.</span></footer>
+    </div>
+  </dialog>
+
+  <dialog class="song-dialog" id="song-editor">
+    <form method="dialog" id="song-form" class="dialog-shell">
+      <header class="dialog-header">
+        <div><p class="eyebrow">VF SONG LAB · IMPORT LOCALE</p><h2 id="song-editor-title">Nuovo brano</h2></div>
+        <button class="icon-button" value="cancel" aria-label="Chiudi">×</button>
+      </header>
+      <label class="field-label" for="song-title">Titolo</label>
+      <input id="song-title" type="text" maxlength="80" value="Brano importato" required>
+      <label class="field-label" for="song-artist">Artista o autore</label>
+      <input id="song-artist" type="text" maxlength="120" value="Da indicare" required>
+      <div class="song-field-grid">
+        <label><span class="field-label">Compositore</span><input id="song-composer" type="text" maxlength="120" value="Da indicare" required></label>
+        <label><span class="field-label">Versione / arrangiamento</span><input id="song-version-label" type="text" maxlength="120" value="Versione personale" required></label>
+        <label><span class="field-label">Tonalità</span><input id="song-key" type="text" maxlength="20" placeholder="Es. C minor"></label>
+        <label><span class="field-label">Stile</span><input id="song-style" type="text" maxlength="80" placeholder="Es. jazz ballad"></label>
+      </div>
+      <label class="field-label" for="song-sources">Fonti confrontate · un URL per riga</label>
+      <textarea id="song-sources" class="source-list" maxlength="6000" placeholder="https://www.chordie.com/...&#10;https://altra-fonte.example/..."></textarea>
+      <label class="field-label" for="song-comparison">Copertura dichiarata</label>
+      <select id="song-comparison">
+        <option value="draft">Bozza locale · nessuna fonte verificata</option>
+        <option value="sources">Fonti registrate · confronto non completato</option>
+        <option value="compared">Confronto parziale · almeno due fonti</option>
+        <option value="reviewed">Revisionato · almeno due fonti e nota di copertura</option>
+      </select>
+      <label class="field-label" for="song-coverage">Nota di copertura e correzioni</label>
+      <textarea id="song-coverage" class="coverage-note" maxlength="2000" placeholder="Quali versioni sono state confrontate, quali accordi sono incerti, quali estensioni jazz sono state corrette."></textarea>
+      <label class="field-label" for="song-text">Contenuto importato · testo oppure ChordPro essenziale</label>
+      <textarea id="song-text" maxlength="24000" required>[Am]Prima riga del nuovo brano
+[F]Seconda riga pronta da seguire
+[C]Ultima riga per chiudere la prova</textarea>
+      <p class="dialog-note">Gli accordi possono stare prima o dentro la parola, per esempio <code>[Am]Parola</code> e <code>sor[Fa]gente</code>. Restano sotto la parola sullo schermo e fuori dal riconoscimento vocale. Le direttive ChordPro restano nel sorgente ma non vengono inviate al motore.</p>
+      <footer class="dialog-actions"><span class="vf-id-preview" id="vf-id-preview">VF-DRAFT · ID al salvataggio</span><button value="cancel" class="secondary-action">Annulla</button><button value="default" id="load-song" class="primary-action">Salva localmente e prepara</button></footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

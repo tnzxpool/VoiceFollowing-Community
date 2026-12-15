@@ -1,0 +1,20 @@
+VoiceFollowing | Studio e scalette LIVE su Mac e Linux
+
+Estrai tutta la cartella su disco locale scrivibile. Su macOS 13.4 o successivo scegli il pacchetto Intel oppure Apple Silicon ed estrailo con Utility Compressione. Apri VoiceFollowing.command. Studio cerca FFmpeg e ffprobe nella propria cartella e nelle posizioni standard di Homebrew e MacPorts. Se mancano, conferma Scarica per ottenere solo i componenti necessari da GitHub. Il controllo SHA-256 precede l’avvio. Se annulli, puoi riprovare riaprendo Studio.
+Questa versione usa firme locali e non è notarizzata da Apple. Se il Mac segnala danni o contenuti pericolosi, interrompi l’avvio. Per informazioni consulta https://support.apple.com/it-it/102445
+Su Linux servono FFmpeg e ffprobe installati. Avvia bash VoiceFollowing.command. Lascia aperto il terminale. Il browser si collega al servizio locale. Non disattivare le protezioni di sistema se l'avvio è bloccato.
+Scegli Demucs a sei tracce per la separazione. Prima del download verifica le condizioni dei pesi del modello. I pesi di separazione si scaricano a parte. Le modifiche restano nella copia estratta. Chiudi il servizio con Ctrl+C dopo avere terminato i lavori.
+In Studio scegli la traccia da ascoltare e poi lo strumento. Per esempio, apri Altri e scegli Chitarra. I modelli disponibili dipendono da memoria e componenti installati. Ascolta il risultato dalla riga dello strumento. Una traccia nuova entra nel mixer LIVE con volume a zero. Se esiste già, confronta le versioni e scegli quale conservare. Ricalcola dal mix usa la registrazione originale.
+In Scalette tocca il titolo o i tre punti per durata, tempo, stato del testo, spostamento e rimozione. Base e Click restano sulla riga.
+Gli specialisti sono sperimentali. Restano da verificare la qualità delle singole estrazioni e il funzionamento sul tuo Mac. Il mixer può usare il percorso PCM per tracce MP3 compatibili a 44,1 kHz. In LIVE disattiva Base, controlla Lingua del canto e premi Segui voce. Consenti l’accesso al microfono. Il testo scorre seguendo le parole in italiano o inglese. Pausa spegne il microfono e mantiene la posizione. Per aprire una scaletta con audio usa Scalette e Apri .vfset in LIVE. Prova Quattro-accordi.vfset nella cartella estratta. Apri Manuale.html per la guida rapida.
+
+Trascrivi voce crea una bozza in italiano o inglese. In Brani scegli la lingua e conferma il primo download di Whisper Base (circa 60 MB). Se c’è una traccia vocale viene usata per prima. Il brano resta sul computer. Correggi il testo e salvalo per riallineare le parole. Controlla il risultato prima del LIVE.
+CREMA riconosce gli accordi localmente. Su un brano strumentale puoi usare le battute senza inserire testo.
+Puoi rimuovere una traccia dal brano con la croce. Il programma conserva il mix originale e impedisce la rimozione dell’ultima traccia riproducibile.
+Per conservare i brani sul secondo computer importa la scaletta con audio. Apri .vfset in LIVE permette invece di suonare senza importare.
+
+Per ascoltare un MP3 senza separare gli strumenti scegli Originale nel menu dei modelli e Aggiungi alla libreria.
+Dopo i sette giorni iniziali, se non hai registrato il programma, il promemoria facoltativo compare al massimo tre volte per sessione. Lo vedi all’avvio, dopo 20 minuti di lavoro e all’uscita. Non compare mai in LIVE.
+Per terminare scegli File → Esci. La X chiude solo la scheda. Se hai già chiuso la scheda, premi Ctrl+C nel terminale del programma.
+
+VoiceFollowing è gratuito. Sorgenti e licenza GPLv3 nel repository VoiceFollowing-Community. Non serve un account.

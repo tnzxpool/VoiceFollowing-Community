@@ -1,0 +1,6 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>VoiceFollowing Rust server experiment</title>
+<style>body{font:16px system-ui;max-width:44rem;margin:3rem auto;padding:0 1rem;line-height:1.55}code{background:#eee;padding:.2rem}</style>
+<h1>Server Rust sperimentale</h1><p>Questa pagina verifica la coda separata. Non legge la libreria VoiceFollowing attiva.</p>
+<p>Il download automatico del modello è disabilitato finché i diritti dei pesi non sono chiariti.</p>
+<p>Stato lavori: <code id="jobs">caricamento…</code></p>
+<script>async function refresh(){try{const r=await fetch('/api/jobs');const d=await r.json();document.querySelector('#jobs').textContent=JSON.stringify(d.jobs)}catch{document.querySelector('#jobs').textContent='non disponibile'}}refresh();setInterval(refresh,2000)</script>

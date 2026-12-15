@@ -1,0 +1,81 @@
+--- a/vendor/candle-roformer/src/separate.rs
++++ b/vendor/candle-roformer/src/separate.rs
+@@ -331,6 +331,19 @@
+     let mut out_accs: Vec<Vec<f32>> = (0..num_stems).map(|_| vec![0f32; channels * n]).collect();
+     let mut weight_acc = vec![0f32; n];
+     let starts = chunk_starts(n, chunk, step);
++    // The Studio parent captures stderr. Keep the receipt on stdout unchanged.
++    let vf_timer = std::env::var_os("VF_STUDIO_PROGRESS").map(|_| std::time::Instant::now());
++    let passes=std::env::var("VF_STUDIO_PASSES").ok().filter(|n|n=="2").map_or(1, |_|2);
++    static PASS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++    static BEGIN: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
++    let pass=if vf_timer.is_some() && passes==2 {PASS.fetch_add(1,std::sync::atomic::Ordering::Relaxed)%2} else {0};
++    let report = |done: usize| {
++        if let Some(clock) = vf_timer {
++            eprintln!(r#"VF_PROGRESS {{"done":{},"total":{},"elapsed":{:.3}}}"#,
++                      pass*starts.len()+done, passes*starts.len(), BEGIN.get_or_init(||clock).elapsed().as_secs_f64());
++        }
++    };
++    report(0);
+ 
+     let mut fade_w = vec![1f32; chunk];
+     for (t, w) in fade_w.iter_mut().enumerate() {
+@@ -389,6 +402,7 @@
+             }
+         }
+         ci += actual;
++        report(ci);
+     }
+ 
+     for s in 0..num_stems {
+--- a/vendor/candle-roformer/src/separator.rs
++++ b/vendor/candle-roformer/src/separator.rs
+@@ -458,17 +458,23 @@
+         let mut raw_model_vocals: Vec<f32> = Vec::new();
+         let mut raw_vocals_input: Vec<f32> = vec![0f32; channels * n];
+         if residual_mode {
+-            let mut cfg_raw = self.inference.clone();
+-            cfg_raw.normalization = 0.0;
+-            cfg_raw.amplification = 0.0;
+-            if let Ok(outs) = separate::separate_all_with_config(
+-                self.model.as_ref(),
+-                &processed_model_input,
+-                model_channels,
+-                &cfg_raw,
+-            ) {
+-                if let Some(first) = outs.into_iter().next() {
+-                    raw_model_vocals = first;
++            // The common Studio profiles apply no gain or normalization.
++            // Reuse the same model-rate samples, before any downmix/resampling.
++            if self.inference.normalization == 0.0 && self.inference.amplification == 0.0 {
++                raw_model_vocals = stem_outputs.first().cloned().unwrap_or_default();
++            } else {
++                let mut cfg_raw = self.inference.clone();
++                cfg_raw.normalization = 0.0;
++                cfg_raw.amplification = 0.0;
++                if let Ok(outs) = separate::separate_all_with_config(
++                    self.model.as_ref(),
++                    &processed_model_input,
++                    model_channels,
++                    &cfg_raw,
++                ) {
++                    if let Some(first) = outs.into_iter().next() {
++                        raw_model_vocals = first;
++                    }
+                 }
+             }
+             if !raw_model_vocals.is_empty() {
+--- a/src/bin/stem-specialist.rs
++++ b/src/bin/stem-specialist.rs
+@@ -107,6 +107,11 @@
+         audio.planar = cropped;
+     }
+     let source_frames = audio.planar.len() / audio.channels as usize;
++    let cfg=separator.inference_config();
++    if std::env::var_os("VF_STUDIO_PROGRESS").is_some() {
++        let passes=if cfg.normalization==0.0 && cfg.amplification==0.0 { "1" } else { "2" };
++        std::env::set_var("VF_STUDIO_PASSES",passes);
++    }
+     let result = separator.separate(&audio)?;
+     let residual_id = format!("other-after-{stem_id}");
+     fs::create_dir(output_dir)?;

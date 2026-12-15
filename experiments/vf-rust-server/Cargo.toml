@@ -1,0 +1,48 @@
+[package]
+name = "vf-rust-server-experiment"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[features]
+default = []
+portable-prototype = ["dep:vf-original-import", "vf-original-import/portable-prototype"]
+pcm-experimental = ["dep:vf-pcm-rs", "dep:rand", "dep:vf-original-import"]
+portable-separation = ["portable-prototype", "dep:ureq"]
+
+[[bin]]
+name = "vf-server-rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "vf-server-fixture"
+path = "src/bin/fixture_runner.rs"
+
+[[bin]]
+name = "vf-specialist-host-experimental"
+path = "src/bin/specialist_host.rs"
+
+[[bin]]
+name = "vf-specialist-fixture"
+path = "src/bin/specialist_fixture.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+httparse = "1.10"
+serde_json = "1"
+sha2 = "0.11"
+vf-domain-rs = { path = "../vf-domain-rs" }
+vf-core = { path = "../../rust-port" }
+vf-archive-rs = { path = "../vf-archive-rs" }
+vf-original-import = { path = "../vf-original-import", optional = true }
+vf-pcm-rs = { path = "../vf-pcm-rs", optional = true }
+rand = { version = "0.8.8", optional = true }
+ureq = { version = "3.6", default-features = false, features = ["native-tls"], optional = true }
+vf-specialist-import = { path = "../vf-specialist-import" }
+
+[dev-dependencies]
+rusty_mp3 = "0.8.0"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

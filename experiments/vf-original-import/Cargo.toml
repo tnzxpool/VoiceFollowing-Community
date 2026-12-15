@@ -1,0 +1,20 @@
+[package]
+name = "vf-original-import"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+default = []
+portable-prototype = []
+
+[dependencies]
+vf-archive-rs = { path = "../vf-archive-rs" }
+serde_json = "1"
+sha2 = "0.11"
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "id3v2"] }
+zip = { version = "=2.4.2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+rusty_mp3 = "0.8.0"
+vf-domain-rs = { path = "../vf-domain-rs" }

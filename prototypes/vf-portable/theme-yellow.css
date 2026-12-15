@@ -1,0 +1,40 @@
+:root{--teal:#815400;--mint:#fff0bf;--ground:#f8f6ef;--line:#e6e1d4;background:#f8f6ef}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#d29c13}
+.topbar{background:#f8f6ef;border-color:#e6e1d4}.brand-mark{background:#f4c843;color:#2d250e}.main-nav{background:#f1ead9}.main-nav button.active{background:#fffaf0}.main-nav button:hover{background:#fff2cb}
+.button.primary{background:#f4c843;color:#2d250e}.button.primary:hover{background:#ecc03c;box-shadow:0 5px 16px #b57d1630}.button.secondary:hover{background:#fff4d8}
+.home-copy h1 em{color:#946000}.preview-header span:last-child,.count-chip{background:#fff0bd;color:#704900}.pulse{background:#f0bb2f}.preview-song b{color:#d39d2a}.preview-footer span{color:#946000}
+.ready-badge,.mini-setlist-row .mini-status.ready{background:#fff0bf;color:#714900}.ready-badge.missing,.mini-setlist-row .mini-status{background:#f6e8df;color:#945b35}
+.song-card-bottom button,.add-row button,.library-row button{background:#fff0bf;color:#6b4600}.song-card-bottom button:hover,.add-row button:hover,.library-row button:hover{background:#ffe192}.item-actions button:hover,.library-row:hover{background:#fff9e9}
+.job-card{background:#fbf8ee}.match-panel{background:#fff9e8;border-color:#ecdcae}.match-options button{border-color:#e7d6a8}.match-options button:hover{background:#ffedb8}.quick-add-row input,.batch-details textarea{background:#fffdfa;border-color:#dfd7c6}
+.live-view .eyebrow,.live-view .section-caption,.live-song-meta,.mix-ready{color:#f5d477}.mix-ready{border-color:#977f4b}.transport .play-button{background:#f7d367;color:#2b240e}.mix-row input,.timeline input{accent-color:#f5ca4b}.live-view .live-note{color:#d3d5cc}
+.live-main>p,.next-card small,.mixer-card p{color:#d0d4cc}.lyrics-panel p.past{color:#a7afa8}.live-exit:hover{background:#344a50}
+body.live-mode .top-status{color:#f5d477}body.live-mode .main-nav{background:#283f46}body.live-mode .main-nav button.active{background:#f5d477;color:#2b240e}
+.transfer-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff9e9;border:1px solid #e6d7a8;border-radius:16px;padding:18px;margin:0 0 20px}.transfer-toolbar>div{flex:1 1 270px}.transfer-toolbar strong{display:block;font-size:17px}.transfer-toolbar p{margin:4px 0 0;color:#6b5b39;line-height:1.4}.transfer-toolbar #transfer-state{flex-basis:100%;margin:0;font-size:14px}
+
+/* VoiceFollowing: yellow stage, quiet work surfaces, colour where it helps. */
+:root{--ground:#f5f6f7;--line:#dce1e4;--teal:#16449a;--mint:#fff0a7;background:#f5f6f7}
+body:not(.live-mode){background:#f5f6f7;color:#17243a}
+body:not(.live-mode) .topbar{background:#fff;border-color:#e1e4e6}
+.brand-mark{background:#ffdf27;color:#17243a}
+.main-nav{background:#f0f2f4}.main-nav button.active{background:#ffdc2f;color:#17243a}.main-nav button:hover{background:#ffec80}
+body:not(.live-mode) .button.primary{background:#ffdc2f;color:#17243a;border-color:#ffdc2f}
+body:not(.live-mode) .button.primary:hover{background:#f5ca00;box-shadow:0 5px 16px #806b0025}
+body:not(.live-mode) .button.secondary{color:#17243a;border-color:#cdd5dc}
+body:not(.live-mode) .button.secondary:hover{background:#edf3ff;border-color:#2852b5}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;background:#ffdd32;border:1px solid #efc626}
+.home-copy h1 em{color:#2446ae}.home-copy .eyebrow{color:#79371e}
+.home-copy p{color:#26354b}.home-copy .button.primary{background:#17243a!important;color:#fff!important;border-color:#17243a!important}
+.hero-preview{background:#fff;box-shadow:0 20px 55px #4c420d30}
+body:not(.live-mode) .songs-acquire{display:block;background:#ffdf38;border:1px solid #edc629;overflow:hidden}
+.songs-acquire[hidden]{display:none!important}
+.songs-acquire textarea{background:#fff;border-color:#b18f08;color:#17243a}
+.songs-acquire .button.primary{background:#17243a!important;color:#fff!important;border-color:#17243a!important}
+.songs-acquire .button.primary:hover,.home-copy .button.primary:hover{background:#253e70!important}
+.songs-acquire-actions>span{color:#26354b}
+.count-chip,.ready-badge{background:#ffeb86;color:#3b3200}
+.songs-library-heading h2,.page-heading h1{color:#17243a}
+.transfer-toolbar{background:#fff1a3;border-color:#e5ca4b}
+.library-row button,.add-row button{background:#e5edff;color:#183d92}
+.library-row button:hover,.add-row button:hover{background:#cbdcff}
+.song-trash-delete:hover{border-color:#c53b34;color:#9e2520}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2852b5;outline-offset:3px}

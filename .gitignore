@@ -1,0 +1,13 @@
+**/.runtime/
+!experiments/vf-domain-rs/tests/fixtures/profile/StemBatch/.runtime/
+target/
+__pycache__/
+*.pyc
+.env*
+*.pem
+*.pfx
+*.key
+.DS_Store
+.vs/
+obj/
+*.log

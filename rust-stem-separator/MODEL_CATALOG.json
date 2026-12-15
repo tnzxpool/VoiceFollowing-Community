@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "id": "htdemucs_6s",
+      "description": "HTDemucs six-source ONNX conversion",
+      "original_page": "https://huggingface.co/adefossez/HTDemucs-6s",
+      "onnx_page": "https://huggingface.co/HRSadeghi/demucs-onnx",
+      "terms_page": "https://github.com/adefossez/demucs#license",
+      "artifact_revision": null,
+      "written_rights_evidence": null,
+      "graph_family": "HTDemucs six-source ONNX for demucs-onnx; other graph families untested",
+      "weights_rights": "unresolved; commercial permission not established",
+      "compatibility": "CPU runs on short clips; 11-second real listening test failed: bass absent and other stems mixed/distorted; not qualified for usable separation",
+      "audio_quality_status": "failed-on-tested-excerpt; do not present as a validated six-stem model",
+      "automatic_download": false,
+      "tested_onnx_sha256": "8bf891f10eb208f6fd945f427c8e348ddddef38069d47b8afb7d4aabc24bc15f",
+      "tested_sidecar_sha256": "c770b3a2c1583b555f6da293c753547bab5e52d3995432ea50ec72bab510bcb0"
+    },
+    {
+      "id": "whisper-tiny",
+      "description": "OpenAI Whisper Tiny multilingual for offline vocal lyric alignment",
+      "original_page": "https://huggingface.co/openai/whisper-tiny/blob/169d4a4341b33bc18d8881c4b69c2e104e1cc0af/README.md",
+      "terms_page": "https://github.com/openai/whisper#license",
+      "weights_rights": "The original OpenAI README explicitly licenses code and model weights under MIT. The pinned Transformers distribution on the OpenAI Hugging Face account declares Apache-2.0.",
+      "artifact_revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+      "automatic_download": false,
+      "assets": [
+        {"name":"config.json","bytes":1983,"sha256":"ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98"},
+        {"name":"tokenizer.json","bytes":2480466,"sha256":"27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"},
+        {"name":"model.safetensors","bytes":151061672,"sha256":"7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"}
+      ],
+      "audio_quality_status": "Alignment of singing has not been measured on a real track."
+    }
+  ]
+}
