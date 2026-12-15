@@ -4,7 +4,7 @@
 
 Di **Daniele Nencini · HTNZ Lab**. Gratuito, senza registrazione e senza limiti di tempo.
 
-[Scarica per Windows, macOS e Linux](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Guida](prototypes/vf-portable/Manuale.html) · [Segnala un problema](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Sostieni lo sviluppo](https://htnzlab.it/prodotti/voicefollowing/index.html#sostieni)
+[Scarica per Windows, macOS e Linux](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Guida](prototypes/vf-portable/Manuale.html) · [Segnala un problema](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Sostieni lo sviluppo](https://htnzlab.it/voicefollowing/contributo)
 
 ## Come iniziare
 

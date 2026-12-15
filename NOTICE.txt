@@ -8,7 +8,7 @@ La GPL non attribuisce diritti sui brani, sui testi o sulle registrazioni.
 
 Source / Sorgenti
 https://github.com/tnzxpool/VoiceFollowing-Community
-https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r7
+https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r8
 
 Except where otherwise noted, the original VoiceFollowing application is
 licensed under the GNU General Public License, version 3 only (GPL-3.0-only).

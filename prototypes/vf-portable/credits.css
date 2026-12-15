@@ -1,8 +1,5 @@
-#vf-credits{cursor:pointer;white-space:nowrap;font-size:13px!important;padding:4px 6px}
+#vf-credits{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:4px;cursor:pointer;text-decoration:none}
+#vf-credits .htnz-love{display:block;width:100%;max-width:108px;height:auto;pointer-events:none}
+#vf-credits:hover .htnz-love{color:white}
+#vf-credits:focus-visible{outline:2px solid #ffda5c;outline-offset:3px}
 #vf-credits[hidden],.live-mode #vf-credits{display:none!important}
-#vf-about{box-sizing:border-box;width:min(410px,calc(100vw - 28px));border:1px solid #536478;border-radius:16px;background:#152239;color:#f5f8ff;padding:22px;line-height:1.45}
-#vf-about::backdrop{background:#071021a8}
-#vf-about h2{margin:0 40px 6px 0}
-#vf-about form{float:right}
-#vf-about a:not(.button){color:#ffda5c}
-#vf-about a.primary{display:inline-flex;white-space:normal;text-decoration:none;background:#ffda5c;color:#142239;padding:9px 14px;border-radius:9px}

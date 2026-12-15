@@ -9,9 +9,11 @@ test('No registration, activation or delayed support notice', () => {
   assert.ok(!('registration' in JSON.parse(read('portable.json'))));
   assert.match(read('app.js'), /window\.vfRequestClose=\(\)=>true/);
 });
-test('Credits are voluntary and closed in LIVE', () => {
-  assert.match(read('app.js'), /if\(view!=='live'\)\$\('#vf-about'\)\.showModal/);
-  assert.match(read('app.js'), /if\(view==='live' && .*vf-about.*close/);
-  assert.match(read('index.html'), /VoiceFollowing-Community/);
-  assert.match(read('index.html'), /Daniele Nencini/);
+test('Only the logo links straight to voluntary contributions outside LIVE', () => {
+  const page = read('index.html');
+  assert.match(page, /<a id="vf-credits"[^>]+href="https:\/\/htnzlab\.it\/voicefollowing\/contributo"[^>]+><svg /);
+  assert.doesNotMatch(page+read('app.js'), /vf-about|vf-donate|vf-terms/);
+  assert.match(read('app.js'), /#vf-credits'\)\.hidden=view==='live'/);
+  assert.match(read('credits.css'), /\.live-mode #vf-credits/);
+  assert.match(read('Manuale.html'), /VoiceFollowing-Community/);
 });

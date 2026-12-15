@@ -415,7 +415,7 @@ body.live-mode .main-nav button{padding-top:8px;padding-bottom:8px}
 }
 /* Stage mode: keep navigation outside the scrolling score. */
 body.live-mode{background:#090f1d;color:#eef3ff;min-height:0}
-body.live-mode .topbar,body.live-mode #support-reminder{display:none!important}
+body.live-mode .topbar{display:none!important}
 body.live-mode #main{max-width:none;padding:0;margin:0;width:100%}
 body.live-mode #view-live{
  display:flex;flex-direction:column;gap:8px;max-width:none;margin:auto;background:#0a1223;

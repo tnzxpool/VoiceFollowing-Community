@@ -34,7 +34,13 @@
 <button id="vf-help" type="button" title="Guida per questa schermata (Ctrl+H)" aria-keyshortcuts="Control+h">? Guida</button>
 <button id="studio-models" type="button">Modelli</button>
 </div><label class="ui-language" for="ui-language"><span class="sr-only">Lingua dell'interfaccia</span><select id="ui-language" aria-label="Lingua dell'interfaccia"><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="ru">🇷🇺 Русский</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="zh-Hans">🇨🇳 简体中文</option><option value="zh-Hant">🇹🇼 繁體中文</option></select></label>
-    <button type="button" id="vf-credits" aria-haspopup="dialog" aria-controls="vf-about">♥ HTNZ Lab</button>
+    <a id="vf-credits" aria-label="I love HTNZ Lab · Sostieni VoiceFollowing" href="https://htnzlab.it/voicefollowing/contributo" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="htnz-love" viewBox="0 0 230 44" width="138" height="26.4" aria-hidden="true" focusable="false">
+<path fill="currentColor" d="M2 9h15v5h-4.6v16H17v5H2v-5h4.6V14H2z"/>
+<path fill="#ed3457" d="M42 40C37 36 22 25.2 22 15.1 22 4.3 34.7 0 42 10 49.3 0 62 4.3 62 15.1 62 25.2 47 36 42 40Z"/>
+<path d="M28 20.5h6l2.2-5 3.2 11 4.1-15 3.1 12 2.3-5.3 1.6 2.3H56" fill="none" stroke="#fff" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="currentColor" fill-rule="evenodd" d="M68 9h6v10h9V9h6v26h-6V24h-9v11h-6zM92 9h21v5.3h-7.5V35h-6V14.3H92zM116 9h5.7l10.1 15.4V9h5.7v26h-5.6l-10.2-15.5V35H116zM141 9h20v4.6l-12.5 16.2H161V35h-20.6v-4.6l12.5-16.2H141z"/>
+<path fill="currentColor" fill-rule="evenodd" d="M167 9h3.8v22.5H182V35h-15zM193 9h4.2l9.1 26h-4l-2.2-6.3H190l-2.2 6.3h-3.9zm2.1 4.2-4 12.2h8zM209 9h9.5c5.4 0 8.3 2.8 8.3 6.7 0 2.7-1.6 4.8-3.9 5.6 3.1.8 5 3.1 5 6.3 0 4.5-3.4 7.4-9.2 7.4H209zm3.8 3.3v7.6h5.3c3.2 0 4.9-1.4 4.9-3.9s-1.6-3.7-4.9-3.7zm0 10.8v8.6h5.8c3.7 0 5.5-1.4 5.5-4.3 0-2.8-2.1-4.3-5.8-4.3z"/>
+</svg></a>
     <span class="top-status" id="top-status">Caricamento…</span>
   </header>
 
@@ -201,13 +207,5 @@
     </section>
   </main>
   <div role="status" aria-live="polite" class="toast" id="toast" hidden></div>
-  <dialog id="vf-about" aria-labelledby="vf-about-title">
-    <form method="dialog"><button class="button secondary" aria-label="Chiudi">×</button></form>
-    <h2 id="vf-about-title">VoiceFollowing</h2>
-    <p>© 2026 Daniele Nencini · HTNZ Lab</p>
-    <p id="vf-terms">Puoi usare, modificare e ridistribuire il programma secondo la GPLv3. Nessuna garanzia.</p>
-    <p><a href="https://github.com/tnzxpool/VoiceFollowing-Community/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPLv3</a> · <a href="https://github.com/tnzxpool/VoiceFollowing-Community" target="_blank" rel="noopener noreferrer">GitHub</a></p>
-    <a class="button primary" href="https://htnzlab.it/prodotti/voicefollowing/index.html#sostieni" target="_blank" rel="noopener noreferrer">♥ Sostieni VoiceFollowing</a>
-  </dialog>
 </body>
 </html>

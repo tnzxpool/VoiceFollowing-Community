@@ -468,7 +468,6 @@ setInterval(vfWorkStatus,1000);
 function render(){
   vfWorkStatus();
   $('#vf-credits').hidden=view==='live';
-  if(view==='live' && $('#vf-about').open)$('#vf-about').close();
   renderMp3Availability();
   renderYoutubeDirect();
   document.body.classList.toggle('live-mode',view==='live');
@@ -3911,7 +3910,6 @@ document.addEventListener('change',async event=>{
   }catch(error){showToast(error.message);if(view==='live')renderLive()}
 });
 document.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.id==='song-single'){event.preventDefault();findSong().catch(error=>showToast(error.message))}});
-$('#vf-credits').addEventListener('click',()=>{if(view!=='live')$('#vf-about').showModal()});
 // The Windows launcher owns the save dialog and the selected destination.
 const vfExportRequests = new Map();
 let vfExportSequence = 0;
