@@ -78,7 +78,7 @@ jobs:
               base = url.group()
               def request(path, data=None):
                   headers = {"Origin":base[:-1],"Content-Type":"application/json","X-VF-Exit":"desktop"}
-                  req = web.Request(base+path, data=None if data is None else json.dumps(data).encode(),headers=headers)
+                  req = web.Request(base+path, data=None if data is None else (data if isinstance(data,bytes) else json.dumps(data).encode()),headers=headers)
                   return web.urlopen(req,timeout=60).read()
               state = json.loads(request("api/state"))
               assert state["app"]["canExit"] and "registration" not in state["app"]
@@ -91,7 +91,7 @@ jobs:
                   print(lang,result.get("status"))
                   assert result["status"]=="ready" and result["language"]==lang
               assert not json.loads(request("api/voice/status"))["audioCapture"]
-              request("api/session/exit",{})
+              request("api/session/exit",b"")
               assert app.wait(25)==0
               print("Italian and English voice preparation and exit OK")
           finally:
