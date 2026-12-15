@@ -340,6 +340,7 @@ static int body_is(const char *body, size_t length, const char *expected) {
     return length == n && memcmp(body, expected, n) == 0;
 }
 
+#ifndef VF_DEMO_BUILD
 static int parse_confidence(const char *body, size_t length, float *out) {
     if (body == NULL || out == NULL || length == 0 || length >= 64) return 0;
     char value[64];
@@ -354,6 +355,8 @@ static int parse_confidence(const char *body, size_t length, float *out) {
     *out = parsed;
     return 1;
 }
+
+#endif
 
 static int parse_timing_ms(const char *body, size_t length, uint32_t *out) {
     if (body == NULL || out == NULL || length == 0u || length >= 16u) return 0;
