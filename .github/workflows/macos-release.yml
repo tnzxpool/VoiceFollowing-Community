@@ -3,6 +3,7 @@ on: workflow_dispatch
 permissions: {}
 jobs:
   mac:
+    name: ${{ matrix.platform }} · RC3 r8
     strategy:
       fail-fast: false
       matrix:
@@ -46,11 +47,12 @@ jobs:
           test -x ./VoiceFollowing.command
           bash -n VoiceFollowing.command
           tools=Programma/StemBatch/.tools
+          signatures=0
           for f in Programma/vf-server-rs Programma/VoiceEngine/{vf-voice-stream,libvosk.dylib} "$tools"/{libonnxruntime.dylib,stembatch-rs,stem-specialist,stems-rs,vf-lyrics-base,crema/vf-crema,whisper-cli}; do
             test -x "$f"
             file "$f"
-            lipo -verify_arch "$ARCH" "$f"
-            codesign --verify --verbose "$f"
+            lipo "$f" -verify_arch "$ARCH"
+            codesign --verify --verbose "$f" || signatures=1
           done
           for tool in ffmpeg ffprobe; do
             curl -fsSL --retry 2 -o tool.gz "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/$tool-darwin-$CPU.gz"
@@ -96,3 +98,4 @@ jobs:
               print(log.read_text()[-1400:])
               if app.poll() is None: app.terminate()
           PY
+          exit "$signatures"
