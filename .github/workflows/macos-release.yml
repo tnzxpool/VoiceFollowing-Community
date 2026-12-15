@@ -1,0 +1,98 @@
+name: macOS release check
+on: workflow_dispatch
+permissions: {}
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            platform: Intel
+            arch: x86_64
+            cpu: x64
+            zip: 074651544b1db1d44662862df4a97c51c0d352ce97f9e84351c464a4a2a4d23c
+            ffmpeg: ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894
+            ffprobe: fa3add0ce901f7241abe0dfc0155d958fc834aca3f8ce61f87cc712ae669c1e0
+          - runner: macos-15
+            platform: Silicon
+            arch: arm64
+            cpu: arm64
+            zip: 46e2cecb066d6e8079e4f701d6c4f1083b2c9841c39d4c48ac4dc8dd2d33f8b5
+            ffmpeg: a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584
+            ffprobe: bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Verify and launch the published RC3 r8 archive
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          ARCH: ${{ matrix.arch }}
+          CPU: ${{ matrix.cpu }}
+          ZIP_SHA: ${{ matrix.zip }}
+          FFMPEG: ${{ matrix.ffmpeg }}
+          FFPROBE: ${{ matrix.ffprobe }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$ARCH"
+          sw_vers
+          echo "Native $ARCH"
+          pkg="VoiceFollowing-1.1.0-RC3-macOS-$PLATFORM-r8"
+          curl --fail --location --retry 2 --silent --show-error --output vf.zip "https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r8/$pkg.zip"
+          echo "$ZIP_SHA  vf.zip" | shasum -a 256 -c -
+          ditto -x -k vf.zip .
+          cd "$pkg"
+          test -x ./VoiceFollowing.command
+          bash -n VoiceFollowing.command
+          tools=Programma/StemBatch/.tools
+          for f in Programma/vf-server-rs Programma/VoiceEngine/{vf-voice-stream,libvosk.dylib} "$tools"/{libonnxruntime.dylib,stembatch-rs,stem-specialist,stems-rs,vf-lyrics-base,crema/vf-crema,whisper-cli}; do
+            test -x "$f"
+            file "$f"
+            lipo -verify_arch "$ARCH" "$f"
+            codesign --verify --verbose "$f"
+          done
+          for tool in ffmpeg ffprobe; do
+            curl -fsSL --retry 2 -o tool.gz "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/$tool-darwin-$CPU.gz"
+            gzip -dc tool.gz > "$tools/$tool"
+            if [[ "$tool" == ffmpeg ]]; then sha=$FFMPEG; else sha=$FFPROBE; fi
+            echo "$sha  $tools/$tool" | shasum -a 256 -c -
+            chmod +x "$tools/$tool"
+            "$tools/$tool" -version > /dev/null
+          done
+          "$tools/ffmpeg" -v error -f lavfi -i sine=frequency=440:duration=1 -ar 44100 check.wav
+          "$tools/ffprobe" -v error -show_entries stream=codec_name,sample_rate check.wav
+          python3 -u - <<'PY'
+          import json, os, pathlib, re, subprocess, time, urllib.request as web
+          log = pathlib.Path("launcher.log")
+          with log.open("w") as stream:
+              app = subprocess.Popen(["./VoiceFollowing.command"], stdout=stream, stderr=subprocess.STDOUT)
+          try:
+              for _ in range(150):
+                  url = re.search(r"http://127\.0\.0\.1:\d+/", log.read_text())
+                  if url or app.poll() is not None: break
+                  time.sleep(.25)
+              assert url, "launcher did not publish the server URL"
+              base = url.group()
+              def request(path, data=None):
+                  headers = {"Origin":base[:-1],"Content-Type":"application/json","X-VF-Exit":"desktop"}
+                  req = web.Request(base+path, data=None if data is None else json.dumps(data).encode(),headers=headers)
+                  return web.urlopen(req,timeout=60).read()
+              state = json.loads(request("api/state"))
+              assert state["app"]["canExit"] and "registration" not in state["app"]
+              page = request("").decode()
+              assert "htnzlab.it/voicefollowing/contributo" in page and "support-reminder" not in page
+              assert "vfRequestClose" in request("app.js").decode()
+              print("Launcher, server and UI resources OK")
+              for lang,text in [("it","il sole splende nel cielo\ncamminiamo lungo il fiume"),("en-us","the morning sun is shining\nwe walk along the river")]:
+                  result=json.loads(request("api/voice/song",dict(text=text,language=lang)))
+                  print(lang,result.get("status"))
+                  assert result["status"]=="ready" and result["language"]==lang
+              assert not json.loads(request("api/voice/status"))["audioCapture"]
+              request("api/session/exit",{})
+              assert app.wait(25)==0
+              print("Italian and English voice preparation and exit OK")
+          finally:
+              print(log.read_text()[-1400:])
+              if app.poll() is None: app.terminate()
+          PY
