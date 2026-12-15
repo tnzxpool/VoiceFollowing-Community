@@ -1,11 +1,5 @@
 name: macOS release check
-on:
-  workflow_dispatch:
-    inputs:
-      silicon_only:
-        description: Run only the Apple Silicon check on macOS 26
-        type: boolean
-        default: false
+on: workflow_dispatch
 permissions: {}
 jobs:
   mac:
@@ -21,18 +15,17 @@ jobs:
             zip: 074651544b1db1d44662862df4a97c51c0d352ce97f9e84351c464a4a2a4d23c
             ffmpeg: ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894
             ffprobe: fa3add0ce901f7241abe0dfc0155d958fc834aca3f8ce61f87cc712ae669c1e0
-          - runner: macos-15
+          - runner: macos-26
             platform: Silicon
             arch: arm64
             cpu: arm64
             zip: 46e2cecb066d6e8079e4f701d6c4f1083b2c9841c39d4c48ac4dc8dd2d33f8b5
             ffmpeg: a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584
             ffprobe: bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64
-    runs-on: ${{ inputs.silicon_only && matrix.platform == 'Silicon' && 'macos-26' || matrix.runner }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
-      - if: ${{ !inputs.silicon_only || matrix.platform == 'Silicon' }}
-        name: Verify and launch the published RC3 r8 archive
+      - name: Verify and launch the published RC3 r8 archive
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -72,7 +65,19 @@ jobs:
           "$tools/ffmpeg" -v error -f lavfi -i sine=frequency=440:duration=1 -ar 44100 check.wav
           "$tools/ffprobe" -v error -show_entries stream=codec_name,sample_rate check.wav
           python3 -u - <<'PY'
-          import json, os, pathlib, re, subprocess, time, urllib.request as web
+          import json, os, pathlib, re, subprocess, time, urllib.request as web, struct
+          engine = pathlib.Path('Programma/VoiceEngine')
+          def packet(data):
+              return struct.pack('<I', len(data)) + data
+          for lang, line in [('it', 'il sole splende nel cielo'), ('en-us', 'the morning sun is shining')]:
+              model, = (engine/'model').glob('vosk-model-small-'+lang+'-*')
+              payload = packet(line.encode()) + packet(json.dumps([line,'[unk]']).encode()) + struct.pack('<I',0)
+              payload += packet(bytes(3200))*10
+              output = subprocess.check_output([engine/'vf-voice-stream',engine/'libvosk.dylib',model],input=payload,timeout=60)
+              frames = [json.loads(row) for row in output.splitlines()]
+              assert [row['audioMs'] for row in frames] == list(range(0,1001,100))
+              assert all(row['wordIndex']==0 and row['lineIndex']==0 for row in frames)
+              print(lang,'native model opened, 1000 ms silence, stable word and line')
           log = pathlib.Path("launcher.log")
           with log.open("w") as stream:
               app = subprocess.Popen(["./VoiceFollowing.command"], stdout=stream, stderr=subprocess.STDOUT)
@@ -93,6 +98,13 @@ jobs:
               assert "htnzlab.it/voicefollowing/contributo" in page and "support-reminder" not in page
               assert "vfRequestClose" in request("app.js").decode()
               print("Launcher, server and UI resources OK")
+              chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+              dom = subprocess.check_output([chrome,'--headless','--disable-background-networking','--no-first-run',
+                  '--user-data-dir='+os.environ['RUNNER_TEMP']+'/vf-chrome','--virtual-time-budget=7000','--dump-dom',base],
+                  timeout=55,stderr=subprocess.DEVNULL).decode()
+              assert 'id="vf-language"' in dom and 'id="vf-locale"' in dom, 'first-run language dialog did not render'
+              assert 'id="registration-dialog"' not in dom
+              print("Browser rendered first-run language dialog without registration")
               for lang,text in [("it","il sole splende nel cielo\ncamminiamo lungo il fiume"),("en-us","the morning sun is shining\nwe walk along the river")]:
                   result=json.loads(request("api/voice/song",dict(text=text,language=lang)))
                   print(lang,result.get("status"))
