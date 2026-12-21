@@ -2,9 +2,13 @@
 
 **Canti tu, il testo ti segue.** VoiceFollowing è un programma per preparare una base, mettere in ordine testo e accordi e suonare dal vivo con una scaletta.
 
-Di **Daniele Nencini · HTNZ Lab**. Gratuito, senza registrazione e senza limiti di tempo.
+Di **Nizix · HTNZ Lab**. Gratuito, senza registrazione e senza limiti di tempo.
 
 [Scarica per Windows, macOS e Linux](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Guida](prototypes/vf-portable/Manuale.html) · [Segnala un problema](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Sostieni lo sviluppo](https://htnzlab.it/voicefollowing/contributo)
+
+![VoiceFollowing in LIVE con gli accordi sotto le parole, la scaletta e il mixer a sei canali con il basso disattivato](docs/voicefollowing-live.png)
+
+*Esempio in modalità LIVE con dati di prova. Il basso è a zero per lasciare spazio a chi suona.*
 
 ## Come iniziare
 

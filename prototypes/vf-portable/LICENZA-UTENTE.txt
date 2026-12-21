@@ -1,4 +1,4 @@
-VoiceFollowing · © 2026 Daniele Nencini · HTNZ Lab
+VoiceFollowing · © 2026 Nizix · HTNZ Lab
 
 Il programma è gratuito. Non occorrono registrazione, codice o pagamento.
 Puoi usare, studiare, modificare e ridistribuire il programma secondo la GNU
@@ -15,9 +15,9 @@ licensed under the GNU General Public License, version 3 only (GPL-3.0-only).
 It is distributed WITHOUT ANY WARRANTY, including the implied warranties of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for details.
 
-Additional terms for Daniele Nencini's original GPL-covered material only,
+Additional terms for Nizix's original GPL-covered material only,
 under GNU GPL version 3, section 7(b), (c) and (e)
-* Preserve the attribution “VoiceFollowing · © 2026 Daniele Nencini · HTNZ Lab”
+* Preserve the attribution “VoiceFollowing · © 2026 Nizix · HTNZ Lab”
   in this material or in the Appropriate Legal Notices of works containing it.
 * Mark modified versions as modified and do not misrepresent their origin.
 * No trademark rights to the names VoiceFollowing or HTNZ Lab, or to their
