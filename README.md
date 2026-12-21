@@ -1,36 +1,36 @@
 # VoiceFollowing
 
-**Canti tu, il testo ti segue.** VoiceFollowing è un programma per preparare una base, mettere in ordine testo e accordi e suonare dal vivo con una scaletta.
+**English** · [Italiano](README.it.md)
 
-Di **Nizix · HTNZ Lab**. Gratuito, senza registrazione e senza limiti di tempo.
+**Turn your setlist into backing tracks.** Mute the part you want to play and save a separate mix for each song. On stage, read the lyrics and chords alongside your setlist and mixer. If you sing without a backing track, VoiceFollowing can follow your voice and scroll the lyrics as you sing.
 
-[Scarica per Windows, macOS e Linux](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Guida](prototypes/vf-portable/Manuale.html) · [Segnala un problema](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Sostieni lo sviluppo](https://htnzlab.it/voicefollowing/contributo)
+By **Nizix · HTNZ Lab**. Free and open source for Windows, macOS and Linux. No registration required. No time limits.
 
-![VoiceFollowing in LIVE con gli accordi sotto le parole, la scaletta e il mixer a sei canali con il basso disattivato](docs/voicefollowing-live.png)
+**The interface and quick guide are available in 30 languages**, counting Simplified and Traditional Chinese separately. **Follow voice** currently supports singing in English and Italian.
 
-*Esempio in modalità LIVE con dati di prova. Il basso è a zero per lasciare spazio a chi suona.*
+[Download VoiceFollowing](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Quick guide](prototypes/vf-portable/Manuale.html) · [Report an issue](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Support development](https://htnzlab.it/voicefollowing/contributo)
 
-## Come iniziare
+![VoiceFollowing in LIVE mode with chords below the lyrics, the setlist and a six-channel mixer with the bass muted](docs/voicefollowing-live.png)
 
-1. Estrai il pacchetto in una nuova cartella. Conserva quella precedente se contiene brani.
-2. In **Brani** importa un file audio e scegli quali tracce preparare. I modelli per l’elaborazione si scaricano con il tuo consenso.
-3. Controlla testo, accordi e click. In **Scalette** metti i brani in ordine e apri **LIVE**.
-4. Per cantare senza base, disattiva **Base**, controlla la lingua e premi **Segui voce**. Il microfono segue il testo in italiano e inglese. Pausa interrompe l’ascolto.
+*LIVE demo in Italian with sample data. The bass is muted so you can play it yourself.*
 
-I modelli del microfono sono inclusi. Il riconoscimento del canto dipende dalla voce, dal rumore e dalla corrispondenza tra le parole cantate e il testo. Prova la scaletta con il tuo impianto prima di un concerto.
+## Get started
 
-## Sorgenti e contributi
+1. Extract the download into a new folder. Keep your previous folder if it contains songs.
+2. In **Songs**, import a local audio file and choose which tracks to prepare. The app asks before downloading the models it needs.
+3. Check the lyrics, chords and click track. Arrange your songs in **Setlists**, then open **LIVE**.
+4. To sing without a backing track, turn off **Backing track**, check the vocal language and select **Follow voice**. Select **Pause** to stop listening.
 
-Questa è la prima pubblicazione dei sorgenti dell’applicazione a partire dalla revisione 7 della RC3. La cronologia pubblica comincia qui. Per compilare il programma leggi [BUILD.md](BUILD.md). I servizi web di HTNZ Lab, i dati degli utenti, i modelli e le credenziali non fanno parte dei sorgenti dell’applicazione.
+The speech recognition models are included. How well the lyrics follow you depends on your voice, background noise and how closely you sing the words on screen. Rehearse with your own microphone and sound system before a show.
 
-Per segnalare un problema indica il sistema operativo, la versione e le azioni per riprodurlo. Evita di pubblicare progetti musicali, dati personali o registrazioni. Sono benvenute correzioni, traduzioni e prove su hardware reale.
+## Source and contributions
 
-## Licenza
+The public source history starts with RC3 revision 7. See [BUILD.md](BUILD.md) for build instructions. This repository excludes HTNZ Lab web services, user data, model weights and credentials.
 
-Il codice originale dell’applicazione è distribuito secondo la [GNU GPL versione 3](LICENSE), con i termini di attribuzione di [NOTICE.txt](NOTICE.txt). Puoi usarlo anche professionalmente. Se distribuisci una versione modificata conserva i crediti, indica le modifiche e fornisci il sorgente corrispondente secondo la licenza. I singoli componenti con licenza propria conservano le loro condizioni.
+When reporting a problem, include your operating system, the app version and steps to reproduce it. Keep personal information, music projects and recordings private. We welcome fixes, translations and reports from testing on real hardware.
 
-Il riconoscimento vocale utilizza Vosk. Il lavoro audio include [StemBatch](https://github.com/tnzxpool/StemBatch) e [rust-stem-separator](https://github.com/tnzxpool/rust-stem-separator). Ringraziamo gli autori delle librerie, degli strumenti e dei modelli utilizzati. Vedi [avvisi di terze parti](THIRD_PARTY_NOTICES.md).
+## License and credits
 
----
+The original application code is licensed under the [GNU General Public License version 3](LICENSE), with the attribution terms in [NOTICE.txt](NOTICE.txt). Professional use is permitted. If you distribute a modified version, retain the credits, identify your changes and provide the corresponding source as required by the license. Components with their own licenses retain their respective terms.
 
-VoiceFollowing is a free desktop application for preparing backing tracks, editing lyrics and chords, and performing with a live mixer. No registration is required. [Build instructions](BUILD.md) · [License](LICENSE) · [Attribution and component terms](NOTICE.txt).
+VoiceFollowing uses Vosk for speech recognition and [StemBatch](https://github.com/tnzxpool/StemBatch) and [rust-stem-separator](https://github.com/tnzxpool/rust-stem-separator) for audio processing. Thanks to the authors of the libraries, tools and models that make this possible. See [third-party notices](THIRD_PARTY_NOTICES.md).
