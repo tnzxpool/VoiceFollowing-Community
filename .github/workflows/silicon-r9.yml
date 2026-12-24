@@ -1,0 +1,34 @@
+name: Studio Silicon RC3 r9
+on:
+  push:
+    branches: [verify-silicon-r9]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            platform: macOS-Silicon
+            file: macOS-Silicon-r9-test1.zip
+            sha: 4d53f01ec7afe0c07d582eda4e8b1a3accf000c01178bc4e94b27e09903f7bb9
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - shell: bash
+        env:
+          FILE: ${{ matrix.file }}
+          SHA: ${{ matrix.sha }}
+          PLATFORM: ${{ matrix.platform }}
+        run: bash live-port/rc3-r9.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.platform }}
+          path: output/*
+          if-no-files-found: error
+          compression-level: 0
