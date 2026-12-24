@@ -24,3 +24,30 @@ test('reject ambiguous speed and ignore single outlier',()=>{
  assert.equal(consensus(windows([90,120,70])),null);
  assert.equal(consensus(windows([90,120,120,120,121])).bpm,120);
 });
+
+const section=(a,b)=>src.slice(src.indexOf('function '+a+'('),src.indexOf('function '+b+'('));
+const {vfJoined,vfLiveVerses,vfClickSubdivision}=require('node:vm').runInNewContext([
+ section('vfInstrumental','renderChordPreview'),section('hasLyricsContent','updateMissingLyricsHint'),
+ section('vfJoined','vfSongStep'),section('vfClickSubdivision','updateLiveBeatStatus'),
+ '({vfJoined,vfLiveVerses,vfClickSubdivision})'
+].join('\n'),{liveAnchors,vfVerse:line=>line});
+test('a separate intro does not count as chords aligned to words',()=>{
+ assert.equal(vfJoined('{title: Example}\n| [C] |\nFirst line'),false);
+ assert.equal(vfJoined('Fir[C]st line'),true);
+ assert.equal(vfJoined('# [C] note\n[C]'),false);
+});
+test('LIVE preserves instrumental gaps without consuming lyric rows',()=>{
+ const html=vfLiveVerses('| [C] |\nFirst line\n| [C] |\nSecond line',['First line','Second line']);
+ assert.equal(html.match(/vf-rest/g).length,2);
+ assert.equal(html.match(/data-line=/g).length,2);
+ assert.equal(vfLiveVerses('Wrong line',['First line']),null);
+});
+test('double time preserves beat anchors without doubling an already fast pulse',()=>{
+ const map={beats:Array.from({length:20},(_,i)=>i*60/71.84),bpm:71.84,offset:0};
+ const out=vfClickSubdivision(map,true);
+ assert.equal(out.bpm,143.68);
+ assert.equal(out.beats.length,39);
+ assert.ok(map.beats.every((t,i)=>out.beats[i*2]===t));
+ assert.equal(vfClickSubdivision(map,false).bpm,71.84);
+ assert.equal(vfClickSubdivision(out,true).bpm,143.68);
+});

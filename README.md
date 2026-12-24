@@ -1,7 +1,9 @@
 # VoiceFollowing
 
+**RC3 r9** · [Download](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9) · Automatic LRCLIB lookup is on by default and can be disabled. Align chords with vocals and save double time per song. Export your setlist before upgrading.
+
 > [!WARNING]
-> **Mac r8 startup issue** — No .app icon is included and the first audio tools download may fail. Try r9 for [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9-test1/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test1.zip) or [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9-test1/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test1.zip). Locally signed, not notarized by Apple.
+> **Mac r8 startup issue** — No .app icon is included and the first audio tools download may fail. Try r9 for [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test2.zip) or [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test2.zip). Locally signed, not notarized by Apple.
 
 **English** · [Italiano](README.it.md)
 
@@ -19,9 +21,7 @@ By **Nizix · HTNZ Lab**. Free and open source for Windows, macOS and Linux. No 
 
 ## Get started
 
-**Intel and Apple Silicon Macs · RC3 r8** — Extract the entire ZIP with Archive Utility into a writable folder. There is no `.app` in r8. Double-click **VoiceFollowing.command** and keep Terminal open while using Studio in your browser. No typing is required. If FFmpeg or FFprobe is missing, the launcher may stop before downloading the tools.
-
-**r9 test 1 · macOS 13.4 or later** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9-test1/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test1.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9-test1/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test1.zip). Check About This Mac to choose the right build and open VoiceFollowing.app from Finder. [Test instructions and limitations](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9-test1).
+**r9 test 2 · macOS 13.4 or later** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test2.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test2.zip). Check About This Mac to choose the right build and open VoiceFollowing.app from Finder. [Test instructions and limitations](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9).
 
 **Security** — Mac packages are locally signed and have not been notarized by Apple. Gatekeeper may block them. If macOS reports damage or malware, stop and leave security protections enabled.
 

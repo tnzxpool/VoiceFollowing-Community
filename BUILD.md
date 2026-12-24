@@ -45,3 +45,9 @@ cmake --build build --config Release --target vf_core_tests
 ```
 
 Some integration checks need local audio tools or a Windows fixture. The legacy --experimental sandbox has path restrictions independent of the portable mode. Signing, local caches and bundled runtime versions may change binary hashes.
+
+## RC3 r9 package verification
+
+The native matrix in .github/workflows/rc3-r9.yml pins Linux r8 and Mac test 1 as base packages. live-port/rc3-r9.sh verifies their hashes, builds the server and lyrics helper, updates the shared UI and recompiles the Mac launcher. Verify after extraction with live-port/check-r9.py on a fresh runner. Mac installation checks download audio tools. The launcher uses a new Application Support directory. Keep the old library until archive import is confirmed.
+
+Windows x64 uses the published r8 ZIP (SHA-256 a4b06037ee7ade9753959dc9bd3b28cc59091d143eee526e5fc123779804673a). Build vf-server-rs and vf-lyrics-base in release mode with portable-separation,pcm-experimental. Replace Programma/vf-server-rs.exe, Programma/StemBatch/.tools/vf-lyrics-base.exe and the same five UI files as Linux without the Unix platform prefix. Update the manual, portable.json and the two readme files. All other entries retain the original bytes, including historical license notices. Never package the runtime or data of a working installation.
