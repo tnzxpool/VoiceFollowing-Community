@@ -270,8 +270,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #7889ee;outline-off
 #vfDesk summary{cursor:pointer;color:#e3ecff;padding:12px 0;border-top:1px solid #344e70}
 #deskModels{margin-bottom:12px}
 #vfDesk .scope{position:relative;background:linear-gradient(transparent 49.8%,#395a7f 50%,transparent 50.3%),repeating-linear-gradient(90deg,#203a58 0 1px,transparent 1px 6.25%),#102746;border-radius:7px;overflow:hidden;height:185px}
-#vfDesk canvas,#vfDesk input{position:absolute;inset:0;width:100%;height:100%;margin:0}
-#vfDesk input{opacity:0;cursor:crosshair}#vfDesk .scope:focus-within{outline:2px solid #ffda50}
+#vfDesk canvas,#vfDesk .scope input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#vfDesk .scope input{opacity:0;cursor:crosshair}#vfDesk .scope:focus-within{outline:2px solid #ffda50}
 #vfDesk i{position:absolute;top:0;bottom:0;width:2px;background:#ffda50}
 #vfDesk .ticks{display:flex;justify-content:space-between;font-size:12px;color:#a1bbdb;margin:8px 0 18px}
 .deskWaiting:before,.first-row.isLoading b:before{content:'';display:inline-block;width:28px;height:5px;margin:0 8px 3px 0;background:linear-gradient(90deg,#ffcf32 50%,#4279c7 50%) 0 0/200% 100%;border-radius:8px;animation:vfWait 1.8s steps(6) infinite alternate}
@@ -782,3 +782,47 @@ dialog#vfDesk #deskActions button[data-filter]:hover{background:#2e507d;border-c
 #view-songs .vfWork .vfTime{color:#254c70}
 #view-songs .vfWork .vfSlow{color:#92400e}
 #view-songs .vfWork progress{accent-color:#195eae}
+
+/* Four lines at the user's font size, including at Windows display scaling. */
+#view-songs #studio-intake #youtube-direct-input{line-height:1.4;min-height:calc(5.6em + 24px);height:calc(5.6em + 24px);resize:vertical;overflow-y:auto}
+#view-songs #studio-intake:has(#youtube-direct:not([hidden])){min-height:min(230px,45dvh);overflow-y:auto}
+body #view-songs #studio-tools #new-file:not([aria-pressed=true]){background:white!important;color:#163d73!important;border:1px solid #7691b2!important}
+#vf-first .first-video span,#vf-first .first-video small,#vf-first .vfDemand span,#vf-first .vfDemand small{display:block;color:#193553;font-size:14px;line-height:1.35;white-space:normal}
+#vf-first .first-video{background:#edf4ff;padding:8px 10px;border-radius:8px}
+#view-songs label:has(input[type=checkbox]){font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+
+#view-songs #studio-intake #youtube-direct-results:not(:empty){min-height:145px}
+#view-songs #studio-intake #youtube-direct:not([hidden]):has(.youtube-result){min-height:390px}
+#view-songs #studio-intake #youtube-direct-model-choice:not([hidden]){font-size:13px;color:#162946}
+#vf-file-caption{color:#193553;font-size:15px;line-height:1.35}
+.setlists-heading label:has(#vf-file-text){display:inline-flex;align-items:center;gap:7px;min-height:36px;font-weight:600;cursor:pointer}
+#vf-file-text{width:18px;height:18px}
+
+#studio-intake:not(:has(#youtube-direct:not([hidden]))) #vf-search-help{display:none}
+#vf-search-help{font-size:13px;color:#294868;line-height:1.3}
+#view-songs #studio-intake .intake-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#view-songs #studio-intake .intake-head button{margin-left:auto}
+@media(max-width:900px){#vf-search-help{order:3;flex-basis:100%}}
+
+#view-songs #song-detail .vfTextOptions{margin-left:0}
+#view-songs #song-detail .vfTextOptions>summary{display:list-item;padding:9px 14px;background:#144a94;color:white;font-size:15px;font-weight:700;border-radius:8px;cursor:pointer}
+#view-songs #song-detail .vfTextOptions[open]>summary{text-align:left;margin:0 -10px 8px}
+#view-songs #song-detail .vfTextOptions>summary:hover{background:#0b356e}
+#view-songs #song-detail .vfStudioHelp{margin-left:auto;background:white;color:#174783;font-size:14px;border:1px solid #9bb9d8;padding:8px 11px;border-radius:8px;cursor:pointer}
+#vfDesk .deskTools .vfScrub>span{display:none}
+#vfDesk .vfScrub input{width:min(155px,17vw);accent-color:#ffd450;cursor:pointer;vertical-align:middle}
+#vfDesk header{flex-wrap:nowrap}
+#vfDesk header span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vfDesk header button{flex:none}
+#vfExplain{box-sizing:border-box;width:min(570px,94vw);max-height:85vh;overflow:auto;padding:0 24px 20px;border:0;border-radius:16px;background:white;color:#16375c;text-align:left;box-shadow:0 14px 60px #08294940}
+#vfExplain::backdrop{background:#10284280}
+#vfExplain header{position:sticky;top:0;background:white;display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid #dfebf7}
+#vfExplain h2{margin:0;font-size:20px}
+#vfExplain h3{margin:16px 0 4px;color:#154e94;font-size:16px}
+#vfExplain p{margin:0;font-size:15px;line-height:1.45;color:#294661}
+
+#view-songs #vfSongStep{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0;padding:10px 12px;border-radius:10px;background:#edf5ff;color:#183963;font:600 14px/1.4 'Segoe UI',sans-serif}
+#view-songs #vfSongStep span{flex:1 1 200px}
+#view-songs #vfSongStep button[hidden]{display:none}
+#view-songs .vfProposals button.vfAcceptWords{background:#154c94;color:white;padding:9px 14px;font-weight:650}
+#view-songs #lyrics-auto-retry{background:#154c94;color:white}

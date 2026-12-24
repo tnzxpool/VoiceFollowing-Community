@@ -89,21 +89,21 @@
     <section class="view songs-view" id="view-songs" hidden aria-labelledby="songs-title">
       <div class="page-heading"><div><div class="eyebrow">BRANI</div><h1 id="songs-title">La tua libreria musicale.</h1><p>Aggiungi un MP3 alla libreria o separalo in quattro tracce con SCNet.</p></div><div class="count-chip" id="songs-count"></div></div>
       <div id="studio-tools">
-<button type="button" id="new-file">＋ File locale</button>
 <button type="button" id="new-web">YouTube</button>
+<button type="button" id="new-file">＋ File locale</button>
 <button type="button" id="new-archive">Importa archivio</button>
 </div>
-<section id="studio-intake" hidden><div class="intake-head"><strong id="intake-title">Importa</strong><button type="button" id="intake-close">Chiudi ×</button></div><p id="studio-message" role="status"></p></section>
+<section id="studio-intake" hidden><div class="intake-head"><strong id="intake-title">Importa</strong><small id="vf-search-help">Un brano per riga. Puoi incollare anche una playlist YouTube.</small><button type="button" id="intake-close">Chiudi ×</button></div><p id="studio-message" role="status"></p></section>
 <section id="first-song" hidden>
 <svg viewBox="0 0 640 130" aria-hidden="true" focusable="false"><defs><linearGradient id="wave"><stop stop-color="#35d9cc"/><stop offset=".5" stop-color="#9082ff"/><stop offset="1" stop-color="#ff9881"/></linearGradient></defs><path id="score" stroke="url(#wave)" stroke-width="4" stroke-linecap="round"/></svg>
-<h2>Quale brano vuoi provare?</h2><p>Apri una registrazione dal computer o cerca una versione online.<br>Hai già preparato una serata? Importa il tuo archivio.</p>
+<h2>Quale brano vuoi provare?</h2><p>Cerca su YouTube<br>Hai già preparato una serata? Importa il tuo archivio.</p>
 <button type="button" id="first-file">Scegli un file</button></section>
 <aside class="songs-experiment" role="note"><p>VoiceFollowing è sperimentale e usa modelli esterni in evoluzione.</p><p>La qualità delle tracce può essere scarsa; lavoriamo per migliorarla.</p><p>Prepara i brani sul PC. Il LIVE su tablet è un obiettivo futuro, non ancora garantito.</p></aside>
       <div class="surface songs-acquire" hidden><label for="songs-acquire-input">Titoli o playlist YouTube</label><textarea id="songs-acquire-input" rows="3" maxlength="10000" placeholder="Artista - Titolo oppure https://youtube.com/playlist?list=..."></textarea><div class="songs-acquire-actions"><button type="button" class="button primary" id="songs-acquire-start">Trova e prepara i brani <span aria-hidden="true">↗</span></button><span>Puoi continuare a usare l'app durante la preparazione.</span></div><div class="acquire-setlist"><label class="acquire-setlist-toggle"><input type="checkbox" id="acquire-add-setlist"><span>Aggiungi alla scaletta</span></label><div class="acquire-setlist-options" id="acquire-setlist-options" hidden><label for="acquire-setlist-picker">Scaletta</label><select id="acquire-setlist-picker"></select><button type="button" class="button secondary" id="acquire-new-setlist">Nuova scaletta +</button></div></div><p id="songs-acquire-feedback" role="status" aria-live="polite"></p></div>
       <form class="surface songs-acquire" id="youtube-direct" hidden>
         <h3>Da YouTube</h3>
         <label for="youtube-direct-input">Titolo, elenco di brani o link YouTube</label>
-        <textarea id="youtube-direct-input" rows="1" placeholder="Artista e titolo, oppure link" maxlength="10000" required></textarea>
+        <textarea id="youtube-direct-input" rows="4" placeholder="Artista e titolo, oppure link" maxlength="10000" required></textarea>
         <div class="songs-acquire-actions">
           <button type="submit" class="button primary" id="youtube-direct-submit">Cerca</button>
           <span>Un brano per riga. Puoi incollare anche una playlist YouTube.</span>

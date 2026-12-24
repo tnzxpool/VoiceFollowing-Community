@@ -137,7 +137,20 @@
     }
     return beats;
   }
-  const api={detect,mapFromWindows};
+  // Don't lock a whole performance to a quiet or syncopated introduction.
+  function consensus(windows){
+    const hits=windows.filter(w=>w.beat&&w.beat.confidence>=.28);
+    if(windows.length<2)return hits[0]?.beat||null;
+    const groups=hits.map(w=>hits.filter(x=>Math.abs(x.beat.bpm/w.beat.bpm-1)<.035));
+    groups.sort((a,b)=>b.length-a.length||b[0].beat.confidence-a[0].beat.confidence);
+    const group=groups[0];
+    if(!group||group.length<Math.max(2,Math.ceil(windows.length*.5)))return null;
+    const bpms=group.map(x=>x.beat.bpm).sort((a,b)=>a-b);
+    const bpm=bpms[Math.floor(bpms.length/2)],period=60/bpm;
+    const first=group[0],phase=first.start+first.beat.offset;
+    return {bpm,offset:((phase%period)+period)%period,confidence:first.beat.confidence};
+  }
+  const api={detect,mapFromWindows,consensus};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.VFBeatDetector=api;
 })(typeof window!=='undefined'?window:globalThis);

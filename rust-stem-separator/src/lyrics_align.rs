@@ -23,6 +23,7 @@ pub struct LrcLine {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Alignment {
+    pub word_starts_ms: Vec<Vec<Option<u64>>>,
     pub lines: Vec<LrcLine>,
     /// Frazione di parole del testo agganciate alla trascrizione (0..1).
     pub coverage: f64,
@@ -427,7 +428,11 @@ pub fn align_lyrics_with_onsets(lyrics: &str, segments: &[Segment], onsets: &[f6
         .enumerate()
         .map(|(k, text)| LrcLine { time: resolved[k], text, matched: line_time[k].is_some() })
         .collect();
-    Ok(Alignment { lines: out, coverage, mean_similarity })
+    let mut word_starts_ms=vec![Vec::new();line_words.len()];
+    for (word,at) in words.iter().zip(matched_time.iter()){
+        word_starts_ms[word.line].push(at.map(|t|(t*1000.).round() as u64));
+    }
+    Ok(Alignment { lines: out, coverage, mean_similarity, word_starts_ms })
 }
 
 /// Porta l'inizio di ogni riga sul piu' vicino inizio di voce (onset) entro
@@ -604,7 +609,7 @@ mod tests {
 
     #[test]
     fn snaps_to_nearest_onset_within_window() {
-        let mut a = Alignment {
+        let mut a = Alignment { word_starts_ms:vec![],
             lines: vec![
                 LrcLine { time: 10.2, text: "a".into(), matched: true },
                 LrcLine { time: 15.0, text: "b".into(), matched: true },
@@ -621,7 +626,7 @@ mod tests {
     fn formats_lrc() {
         assert_eq!(format_timestamp(75.456), "01:15.46");
         assert_eq!(format_timestamp(0.0), "00:00.00");
-        let a = Alignment {
+        let a = Alignment { word_starts_ms:vec![],
             lines: vec![LrcLine { time: 3.5, text: "ciao".into(), matched: true }],
             coverage: 1.0,
             mean_similarity: 1.0,

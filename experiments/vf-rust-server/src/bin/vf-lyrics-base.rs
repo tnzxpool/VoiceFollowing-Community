@@ -41,7 +41,8 @@ mod native {
             let mut storage=Box::<Out>::new_uninit();
             let out=unsafe{ storage.as_mut_ptr().write_bytes(0,1); let ptr=storage.as_mut_ptr();
                 (*ptr).abi=1;(*ptr).size=mem::size_of::<Out>() as u32;
-                if vfwn_transcribe(self.0,pcm.as_ptr(),pcm.len() as u32,&rq,ptr)!=0 {return Err("Trascrizione Whisper Base non riuscita".into())}
+                let rc=vfwn_transcribe(self.0,pcm.as_ptr(),pcm.len() as u32,&rq,ptr);
+                if rc!=0 {return Err(format!("Whisper Base, errore {rc} tra {begin:.1} e {end:.1} s"))}
                 storage.assume_init()
             };
             let segments=out.seg.get(..out.segments as usize).ok_or("Segmenti Whisper non validi")?;
@@ -109,7 +110,15 @@ fn run()->Result<serde_json::Value,(i32,String)>{
         if !output.status.success() || output.stdout.len()%4!=0 || output.stdout.len()>span as usize*64_000 {
             return Err((1,"Decodifica traccia voce non riuscita".into()));
         }
-        let pcm:Vec<_>=output.stdout.chunks_exact(4).map(|p|f32::from_le_bytes(p.try_into().unwrap())).collect();
+        let mut pcm:Vec<_>=output.stdout.chunks_exact(4).map(|p|f32::from_le_bytes(p.try_into().unwrap())).collect();
+        // Floating-point MP3 decoding can overshoot 0 dBFS. Scale only the
+        // recognition window, without clipping or shifting its sample clock.
+        let mut peak=1.0_f32;
+        for &sample in &pcm {
+            if !sample.is_finite(){return Err((1,"Campione audio non valido".into()));}
+            peak=peak.max(sample.abs());
+        }
+        if peak>1.0 { for sample in &mut pcm {*sample/=peak;} }
         let end=start as f64+pcm.len() as f64/16000.;
         if pcm.len()<4000 || end<=core as f64 {break;}
         let core_end=end.min((core+24) as f64);

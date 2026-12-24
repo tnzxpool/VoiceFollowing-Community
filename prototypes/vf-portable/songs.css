@@ -572,3 +572,19 @@ body.live-mode #view-live{
 .vf-chord-row b{font-weight:750;letter-spacing:normal}
 #lyrics-panel .vf-chord-row{color:#ffda56}
 #vfListenLang{width:auto;min-height:32px}
+
+/* Keep the header out of the list viewport. Five full rows, even in the middle. */
+#view-live #stage-side .live-setlist-widget{height:184px!important;min-height:184px;box-sizing:border-box;flex:none}
+#view-live #stage-side .setlist-widget-header{height:32px;min-height:32px;box-sizing:border-box;padding:4px 8px}
+#view-live #stage-side .live-setlist-widget .setlist-widget-list{height:130px;min-height:130px;max-height:130px;padding:0;gap:0;scroll-snap-type:y proximity;overflow-y:auto}
+#view-live #stage-side .setlist-widget-row{box-sizing:border-box;min-height:26px;height:26px;margin:0;padding:2px 8px;font-size:14px;line-height:22px;scroll-snap-align:start}
+#view-live #stage-side label:has(input[type=checkbox]) span{display:block;color:#fff;font-size:14px;line-height:1.25;white-space:normal}
+#view-live #stage-side .click-toggle{height:auto;min-height:30px}
+#view-live #stage-side .click-toggle input{flex-shrink:0}
+
+#click-phase{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#click-phase button{color:#fff;background:#294868;border:1px solid #7691b2;border-radius:6px;padding:5px 8px;min-height:34px}
+#click-phase output{color:#ffdc53;min-width:55px;text-align:center}
+@media(max-width:899px) and (min-height:720px) and (orientation:portrait){
+ #view-live.mix-open #stage-side{height:clamp(252px,32dvh,310px)}
+}

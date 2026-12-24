@@ -1,0 +1,7 @@
+VoiceFollowing 1.1.0 RC3 r9
+Importa la scaletta esportata dalla vecchia copia. Conserva la vecchia cartella.
+In Brani scegli la sorgente. Per più titoli usa una riga per brano.
+La ricerca automatica LRCLIB è attiva per impostazione iniziale. Puoi disattivarla in Opzioni testo prima di aprire un brano. La ricerca invia metadati a LRCLIB.
+Per sincronizzare il testo usa la voce isolata e il modello locale opzionale. Controlla l'ingresso della voce e gli accordi sul testo prima del live.
+Se il click è a metà tempo usa il raddoppio. La scelta resta nel brano.
+macOS Intel e Silicon sono versioni di prova senza notarizzazione Apple. Gatekeeper può bloccare l'avvio. Non disattivare le protezioni di sistema.

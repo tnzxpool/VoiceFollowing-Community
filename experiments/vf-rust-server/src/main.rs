@@ -1332,10 +1332,14 @@ fn normalized_setlist_setting(entry: &Value, track_ids: &HashSet<String>) -> Res
         !offset.is_finite() || !(0.0..=10.0).contains(&offset) {
         return Err("Impostazioni click non valide".into());
     }
-    Ok(json!({"base":base,"speed":(speed*100.0).round()/100.0,"key":key,"levels":levels,
+    let mut settings=json!({"base":base,"speed":(speed*100.0).round()/100.0,"key":key,"levels":levels,
         "voiceLanguage":language,"click":{"enabled":enabled,"volume":volume,
             "bpm":(bpm*100.0).round()/100.0,"offset":(offset*1000.0).round()/1000.0,
-            "auto":auto,"detected":detected,"continuous":continuous}}))
+            "auto":auto,"detected":detected,"continuous":continuous}});
+    if click.get("doubleTime").and_then(Value::as_bool)==Some(true) && auto {
+        settings["click"]["doubleTime"]=json!(true);
+    }
+    Ok(settings)
 }
 
 fn declared_track_ids(record: &Value) -> HashSet<String> {

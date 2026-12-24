@@ -275,7 +275,40 @@ pub fn clean_title(value: &str) -> String {
             _ => break,
         }
     }
-    title.to_owned()
+    // Strip editorial years only with unambiguous delimiters. Preserve
+    // titles like "1950", "1984" and "1999 Live" as well as version names.
+    fn year(s: &str) -> bool {
+        s.len()==4 && s.parse::<u16>().is_ok_and(|n| (1900..=2099).contains(&n))
+    }
+    fn unquote(s:&str)->Option<&str>{
+        [('"','"'),('“','”'),('«','»'),('‘','’'),('\'','\'')].into_iter()
+            .find_map(|(a,b)|s.strip_prefix(a)?.strip_suffix(b))
+            .map(str::trim).filter(|v| !v.is_empty())
+    }
+    if let Some((head, rest))=title.split_once(char::is_whitespace){
+        let bracketed=head.strip_prefix('[').and_then(|v|v.strip_suffix(']'))
+            .or_else(||head.strip_prefix('(').and_then(|v|v.strip_suffix(')')));
+        let rest=rest.trim();
+        if bracketed.is_some_and(year) && !rest.is_empty(){title=rest}
+        else if year(head){
+            if let Some(t)=unquote(rest){title=t}
+            else if let Some(t)=["- ","– ","— ","| "].into_iter().find_map(|sep|rest.strip_prefix(sep)){
+                if !t.trim().is_empty(){title=t.trim()}
+            }
+        }
+    }
+    if let Some((head,end))=title.rsplit_once(char::is_whitespace){
+        let tag=end.strip_prefix('[').and_then(|v|v.strip_suffix(']'))
+            .or_else(||end.strip_prefix('(').and_then(|v|v.strip_suffix(')')));
+        if (tag.is_some_and(year)||(year(end)&&unquote(head.trim()).is_some()))&&!head.trim().is_empty(){title=head.trim()}
+    }
+    unquote(title).unwrap_or(title).to_owned()
+}
+
+#[test]
+fn editorial_dates_and_quotes(){
+    for t in ["1982 \"Vivi\"", "1982 “Vivi” (Official Video)", "[1982] Vivi","«Vivi» 1982","Vivi [1982]","1982 - Vivi","Vivi (Remastered)","Vivi - Remastered"]{assert_eq!(clean_title(t),"Vivi","{t}")}
+    for t in ["1984","1950 (Live)","1999 Live","21 Guns","Song 2","Vivi (Acoustic)"]{assert_eq!(clean_title(t),t)}
 }
 
 pub fn clean_artist(value: &str) -> String {
