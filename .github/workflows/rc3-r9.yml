@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-22.04
+          - os: ubuntu-24.04
             platform: Linux-x86_64
             file: Linux-x86_64-r8.tar.gz
             sha: edd802526b5070ec36a380612b02696758a744dd7db1dd15c547c8d9ffdf877f

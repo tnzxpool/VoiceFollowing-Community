@@ -19,6 +19,6 @@ def read(path):
 profiles = json.loads(read('api/state'))['studioProfiles']
 print(len(profiles), 'profiles',sum(bool(p['engineReady']) for p in profiles),'ready')
 assert len(profiles)==31 and all(p['engineReady'] for p in profiles)
-assert b'RC3 r9' in read('app.js') and b'vf-language' in read('')
+assert b'RC3 r9' in read('app.js') and b'/app.js' in read('')
 urllib.request.urlopen(urllib.request.Request(base+'api/session/exit',data=b'',headers={'Origin':base[:-1],'X-VF-Exit':'desktop'}))
 assert proc.wait(25)==0
