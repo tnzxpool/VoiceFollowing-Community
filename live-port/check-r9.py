@@ -6,7 +6,7 @@ if sys.platform == 'darwin':
     proc = subprocess.Popen(['open','-W',str(root),'--args','--install-audio-tools'])
 else:
     log = root.parent/'server.log'
-    proc = subprocess.Popen(['./vf-server-rs','--portable','--enable-archive-import','--enable-original-import','--port','0'],cwd=root/'Programma',stdout=log.open('wb'),stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(['./VoiceFollowing.command'],cwd=root,stdout=log.open('wb'),stderr=subprocess.STDOUT)
 for _ in range(600):
     message = log.read_text(errors='replace') if log.exists() else ''
     url = re.search(r'http://127\.0\.0\.1:\d+/',message)
@@ -19,10 +19,6 @@ def read(path):
 profiles = json.loads(read('api/state'))['studioProfiles']
 print(len(profiles), 'profiles',sum(bool(p['engineReady']) for p in profiles),'ready')
 assert len(profiles)==31 and all(p['engineReady'] for p in profiles)
-assert b'RC3 r9' in read('app.js') and b'/app.js' in read('')
-if sys.platform=='darwin':
-    urllib.request.urlopen(urllib.request.Request(base+'api/session/exit',data=b'',headers={'Origin':base[:-1],'X-VF-Exit':'desktop'}))
-    assert proc.wait(25)==0
-else:
-    proc.terminate()
-    proc.wait(10)
+assert b'RC3 r9' in read('app.js') and b'vf-language' in read('')
+urllib.request.urlopen(urllib.request.Request(base+'api/session/exit',data=b'',headers={'Origin':base[:-1],'X-VF-Exit':'desktop'}))
+assert proc.wait(25)==0

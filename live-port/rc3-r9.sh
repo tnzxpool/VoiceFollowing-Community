@@ -50,6 +50,7 @@ if [ "$platform" = mac ];then
 else
  out="output/$root.tar.gz"
  tar czf "$out" "$root"
+ if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
  tar xzf "$out" -C verify
  python3 live-port/check-r9.py "verify/$root"
 fi
