@@ -16,6 +16,14 @@ Di **Nizix · HTNZ Lab**. Gratuito e open source per Windows, macOS e Linux, sen
 
 ## Come iniziare
 
+**Mac Intel e Apple Silicon · RC3 r8** — Estrai tutto lo ZIP con Utility Compressione in una cartella scrivibile. Questa revisione non contiene una `.app`. Fai doppio clic su **VoiceFollowing.command** e lascia aperto il Terminale mentre usi Studio nel browser. Non devi digitare comandi. Se mancano FFmpeg o FFprobe, il primo avvio può interrompersi prima dello scaricamento.
+
+**Solo Mac Intel, macOS 13.4 o successivo** — [Scarica la prova r9 test 1](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9-test1/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test1.zip) per avviare **VoiceFollowing.app** dal Finder senza Terminale. Su Apple Silicon usa il pacchetto r8 specifico per il tuo processore. [Istruzioni e limiti della prova](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9-test1).
+
+**Sicurezza** — I pacchetti Mac hanno firma locale e sono privi di notarizzazione Apple. Gatekeeper può bloccarli. Se macOS segnala danni o malware, fermati e lascia attive le protezioni.
+
+[Changelog](CHANGELOG.md)
+
 1. Estrai il pacchetto in una nuova cartella. Conserva quella precedente se contiene brani.
 2. In **Brani**, importa un file audio e scegli quali tracce preparare. I modelli per l’elaborazione si scaricano con il tuo consenso.
 3. Controlla testo, accordi e click. In **Scalette**, metti i brani in ordine e apri **LIVE**.

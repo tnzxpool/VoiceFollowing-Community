@@ -16,6 +16,14 @@ By **Nizix · HTNZ Lab**. Free and open source for Windows, macOS and Linux. No 
 
 ## Get started
 
+**Intel and Apple Silicon Macs · RC3 r8** — Extract the entire ZIP with Archive Utility into a writable folder. There is no `.app` in r8. Double-click **VoiceFollowing.command** and keep Terminal open while using Studio in your browser. No typing is required. If FFmpeg or FFprobe is missing, the launcher may stop before downloading the tools.
+
+**Intel Macs only, macOS 13.4 or later** — [Download r9 test 1](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9-test1/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test1.zip) to open **VoiceFollowing.app** from Finder without Terminal. On Apple Silicon, use the dedicated r8 package. [Test instructions and limitations](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9-test1).
+
+**Security** — Mac packages are locally signed and have not been notarized by Apple. Gatekeeper may block them. If macOS reports damage or malware, stop and leave security protections enabled.
+
+[Changelog](CHANGELOG.md)
+
 1. Extract the download into a new folder. Keep your previous folder if it contains songs.
 2. In **Songs**, import a local audio file and choose which tracks to prepare. The app asks before downloading the models it needs.
 3. Check the lyrics, chords and click track. Arrange your songs in **Setlists**, then open **LIVE**.
