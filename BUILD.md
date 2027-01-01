@@ -5,7 +5,7 @@ The portable desktop UI is in `prototypes/vf-portable`. Its local server is Rust
 ## Server and CLI
 
 ```sh
-cargo build --locked --release --manifest-path experiments/vf-rust-server/Cargo.toml --bin vf-server-rs --features portable-separation,pcm-experimental
+cargo build --locked --release --manifest-path experiments/vf-rust-server/Cargo.toml --bin vf-server-rs --bin vf-lyrics-base --features portable-separation,pcm-experimental
 cargo build --locked --release --manifest-path rust-port/Cargo.toml --bin stembatch-rs
 cargo build --locked --release --manifest-path experiments/vf-pcm-rs/Cargo.toml --bin vf-pcm-helper
 ```
@@ -40,14 +40,27 @@ The MIT-licensed rust-stem-separator folder includes the native separator and ly
 ```sh
 node --test prototypes/vf-portable/test_registration_reminder.cjs prototypes/vf-portable/test_live_microphone.cjs
 python3 prototypes/vf-portable/test_i18n.py
-cargo test --locked --manifest-path experiments/vf-rust-server/Cargo.toml --bin vf-server-rs --features portable-separation,pcm-experimental
+cargo test --locked --manifest-path experiments/vf-rust-server/Cargo.toml --bin vf-server-rs --bin vf-lyrics-base --features portable-separation,pcm-experimental
 cmake --build build --config Release --target vf_core_tests
 ```
 
 Some integration checks need local audio tools or a Windows fixture. The legacy --experimental sandbox has path restrictions independent of the portable mode. Signing, local caches and bundled runtime versions may change binary hashes.
 
-## RC3 r9 package verification
+## RC4 desktop packages
 
-The native matrix in .github/workflows/rc3-r9.yml pins Linux r8 and Mac test 1 as base packages. live-port/rc3-r9.sh verifies their hashes, builds the server and lyrics helper, updates the shared UI and recompiles the Mac launcher. Verify after extraction with live-port/check-r9.py on a fresh runner. Mac installation checks download audio tools. The launcher uses a new Application Support directory. Keep the old library until archive import is confirmed.
+Use the tagged tree and a common CARGO_TARGET_DIR for both Cargo builds. Start with unmodified RC3 r9 downloads. These supply the pinned, unchanged launch and separation components, demo and licenses. Never package a working library.
 
-Windows x64 uses the published r8 ZIP (SHA-256 a4b06037ee7ade9753959dc9bd3b28cc59091d143eee526e5fc123779804673a). Build vf-server-rs and vf-lyrics-base in release mode with portable-separation,pcm-experimental. Replace Programma/vf-server-rs.exe, Programma/StemBatch/.tools/vf-lyrics-base.exe and the same five UI files as Linux without the Unix platform prefix. Update the manual, portable.json and the two readme files. All other entries retain the original bytes, including historical license notices. Never package the runtime or data of a working installation.
+The GitHub workflow in .github/workflows/rc4.yml runs live-port/rc4.sh natively on Linux x86_64, Intel macOS and Apple Silicon. It verifies each base, rebuilds the Rust server, lyrics helper, StemBatch worker and Mac launcher, and adds the updated UI and portable version descriptor. The build-tempo.sh script builds a standalone Rubber Band 4.0.0 utility and libsndfile 1.2.2 from source. The Mac app is ad hoc signed, uses a new Application Support directory and is not notarized. The extracted package test checks startup, empty library, all 35 engine profiles, tempo support and a short time-map conversion.
+
+For Windows x64, extract the upstream Rubber Band 4.0.0 GPL command-line Windows ZIP (SHA-256 f2d47fc64dbb42f6cc62edf7933ac4fa89d8f0ef8b9cf97b6afc263a7fe05644) into a tools directory. Use Python 3.11 or later. Substitute your own paths for the original Windows r9 archive, release bin folder, Rubber Band folder and new output locations.
+
+```sh
+python -B live-port/package-rc4-windows.py --base VoiceFollowing-1.1.0-RC3-Windows-x64-r9.zip --exe-dir target/release --tempo-dir rubberband-4.0.0-gpl-executable-windows --output VoiceFollowing-1.1.0-RC4-Windows-x64.zip
+python -B live-port/check-rc4-windows.py --zip VoiceFollowing-1.1.0-RC4-Windows-x64.zip --qa fresh-test-dir --exe-dir target/release
+```
+
+[Rubber Band sources and utilities](https://breakfastquay.com/rubberband/) · [libsndfile source](https://github.com/libsndfile/libsndfile/releases/tag/1.2.2) · [Component notices](live-port/tempo-NOTICE.txt)
+
+### Optional local instrument detector
+
+The standard desktop package supports manual specialist selection. To enable the experimental Complete workflow, use a separate Python environment with numpy, scipy, soundfile and mediapipe (audio tasks). Set VF_SCAN_PYTHON to the absolute path of that Python executable and VF_SCAN_YAMNET to the absolute path of the YAMNet TFLite classifier before starting the server. The helper is installed in Programma/StemBatch/.tools. It checks the classifier against the SHA-256 in experiments/vf-rust-server/vf-complete-scan.py. No classifier, Python environment or specialist weights are included. Automatic suggestions are estimates. Check the preview before adding a track.

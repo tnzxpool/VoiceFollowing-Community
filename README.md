@@ -1,9 +1,6 @@
 # VoiceFollowing
 
-**RC3 r9** · [Download](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9) · Automatic LRCLIB lookup is on by default and can be disabled. Align chords with vocals and save double time per song. Export your setlist before upgrading.
-
-> [!WARNING]
-> **Mac r8 startup issue** — No .app icon is included and the first audio tools download may fail. Try r9 for [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test2.zip) or [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test2.zip). Locally signed, not notarized by Apple.
+**1.1.0 RC4 · 1 January 2027** · [Download](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4)
 
 **English** · [Italiano](README.it.md)
 
@@ -19,9 +16,18 @@ By **Nizix · HTNZ Lab**. Free and open source for Windows, macOS and Linux. No 
 
 *LIVE demo in Italian with sample data. The bass is muted so you can play it yourself.*
 
+## New in RC4
+
+- In **Songs**, select an instrument and compare takes at the same point on the waveform. Listening to what remains in **Other** is a temporary preview.
+- In the tempo panel, **A** follows detected beats with a click. **B** prepares the backing track and individual stems at a fixed BPM. Check entrances, lyrics and chords before playing live.
+- The compact **LIVE** setlist lets you select a song by title. Lyrics and chords have their own reading area.
+- The 35 specialist profiles download on demand. **Complete** analysis requires an optional local classifier. Isolation quality depends on the recording.
+
+**Upgrading** · Export your setlist first. Extract RC4 into a new folder, import the archive and check the mix before retiring your previous copy. Automatic lyrics lookup sends song metadata to LRCLIB. You can turn it off in the lyrics options.
+
 ## Get started
 
-**r9 test 2 · macOS 13.4 or later** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test2.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test2.zip). Check About This Mac to choose the right build and open VoiceFollowing.app from Finder. [Test instructions and limitations](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9).
+**RC4 test 1 · macOS 13.4 or later** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Silicon-test1.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Intel-test1.zip). Check About This Mac to choose the right build and open VoiceFollowing.app from Finder. [Test instructions and limitations](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4).
 
 **Security** — Mac packages are locally signed and have not been notarized by Apple. Gatekeeper may block them. If macOS reports damage or malware, stop and leave security protections enabled.
 

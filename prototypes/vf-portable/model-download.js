@@ -461,7 +461,7 @@ function initSetup(){
     }catch{label.textContent=tr('Specialisti non verificabili.')}
   };
   const setupLabels=[];
-  for(const node of dialog.querySelectorAll('h2,summary,.first-video span,small,button,strong,a,.first-row span span,.first-content>p:first-of-type')){
+  for(const node of dialog.querySelectorAll('h2,summary,.first-video span,small,button,strong,a,.first-row span span,.first-content>p:first-of-type,.first-content>p:first-of-type>b')){
     if(node.matches('.first-row small'))continue; // paint() handles dynamic sizes.
     for(const part of node.childNodes){
       if(part.nodeType===3&&part.nodeValue.trim())setupLabels.push([part,part.nodeValue]);

@@ -752,7 +752,8 @@ body:not(.live-mode) header.topbar .htnz-love {width:112px}
   padding:10px 14px;scrollbar-color:#97b1cb transparent
 }
 #view-songs #song-detail .song-document.editing .song-document-grid #chordpro-preview {
-  background:#f6faff;
+  background:linear-gradient(165deg,#cfe7ff 0%,#dceeff 62%,#e5f3ff 100%);
+  border-color:#87b3dc; scrollbar-color:#7199c2 transparent;
 }
 #view-songs #song-detail .song-document .song-document-grid :is(label,.preview-label) {color:#273f5a;font-weight:650;font-size:14px}
 #view-songs #song-detail .song-document #doc-save-state {color:#324e6a}

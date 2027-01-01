@@ -1,9 +1,6 @@
 # VoiceFollowing
 
-**RC3 r9** · [Download](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9) · Ricerca LRCLIB attiva di default e disattivabile, accordi sul testo e click raddoppiabile per brano. Esporta la scaletta prima di aggiornare.
-
-> [!WARNING]
-> **Mac · Problema di avvio r8** — Manca l’icona .app e il primo download degli strumenti audio può bloccarsi. Prova la r9 per [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test2.zip) o [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test2.zip). Firma locale, senza notarizzazione Apple.
+**1.1.0 RC4 · 1 gennaio 2027** · [Scarica](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4)
 
 [English](README.md) · **Italiano**
 
@@ -19,9 +16,18 @@ Di **Nizix · HTNZ Lab**. Gratuito e open source per Windows, macOS e Linux, sen
 
 *Esempio in modalità LIVE con dati di prova. Il basso è a zero per lasciare spazio a chi suona.*
 
+## Cosa cambia nella RC4
+
+- In **Brani**, seleziona lo strumento e confronta le prove nello stesso punto della forma d’onda. L’ascolto del residuo di **Altri** è temporaneo.
+- In **Tempo e click**, **A** fa seguire al click il tempo rilevato. **B** prepara la base e le singole tracce a un BPM fisso. Controlla attacchi, parole e accordi prima di suonare.
+- La scaletta di **LIVE** è più compatta. Premi un titolo per preparare il brano. Testo e accordi sono su un leggio separato dal mixer.
+- I 35 profili specialistici si scaricano su richiesta. L’analisi **Completa** appare solo se è configurato il classificatore locale opzionale. Qualità e isolamento dipendono dalla registrazione.
+
+**Aggiornamento** · Esporta prima la scaletta. Estrai la RC4 in una nuova cartella, importa l’archivio e verifica il mix prima di archiviare la copia precedente. La ricerca automatica dei testi invia i metadati a LRCLIB. Puoi disattivarla in Opzioni testo.
+
 ## Come iniziare
 
-**Prova r9 test 2 · macOS 13.4 o successivo** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Silicon-r9-test2.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc3-r9/VoiceFollowing-1.1.0-RC3-macOS-Intel-r9-test2.zip). Scegli il processore indicato in “Informazioni su questo Mac” e avvia VoiceFollowing.app dal Finder. [Istruzioni e limiti della prova](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc3-r9).
+**Prova RC4 test 1 · macOS 13.4 o successivo** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Silicon-test1.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Intel-test1.zip). Scegli il processore indicato in “Informazioni su questo Mac” e avvia VoiceFollowing.app dal Finder. [Istruzioni e limiti della prova](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4).
 
 **Sicurezza** — I pacchetti Mac hanno firma locale e sono privi di notarizzazione Apple. Gatekeeper può bloccarli. Se macOS segnala danni o malware, fermati e lascia attive le protezioni.
 

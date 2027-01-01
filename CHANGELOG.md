@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 RC4 · 1 gennaio 2027
+
+- Brani ed editor con selezione evidenziata, forme d’onda per strumento, prove e ascolto del residuo senza modificare il mix.
+- Scalette e LIVE con titoli selezionabili e leggio separato. Comandi per testo e accordi raggruppati.
+- A segue il tempo rilevato. B prepara una base a tempo fisso e conserva la corrispondenza tra tracce e parole.
+- Quattro profili aggiuntivi per fisarmonica, armonica, organo e sintetizzatore. Classificatore automatico opzionale. Verifica delle configurazioni di basso, archi, batteria e cori corretta.
+- L’avviso al primo utilizzo mostra il download. I modelli opzionali distinguono errori di rete, verifica dei file e installazione. Le nuove voci senza traduzione usano l’inglese.
+- Esporta la scaletta prima di aggiornare. I pacchetti Mac restano versioni di prova con firma locale e senza notarizzazione Apple.
+
 ## RC3 r9 · Windows x64, Linux x86_64 e prove macOS Intel e Silicon
 
 - Brani propone prima YouTube e accetta più righe. L'importazione locale resta disponibile.
