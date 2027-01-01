@@ -84,6 +84,12 @@ async function vfStartup(){
     pick.id='vf-locale';pick.value=$('#ui-language').value;
     const go=splash.querySelector('button');
     go.before(pick);go.textContent=tr('Continua')+' →';
+    splash.setAttribute('aria-labelledby','vf-language-title');
+    splash.querySelector('strong').id='vf-language-title';
+    pick.removeAttribute('aria-label');
+    pick.addEventListener('change',()=>{
+      if(window.i18next?.getFixedT)go.textContent=i18next.getFixedT(pick.value)('Continua')+' →';
+    });
     document.body.append(splash);
     splash.oncancel=e=>e.preventDefault();
     splash.querySelector('form').onsubmit=async e=>{
@@ -102,6 +108,7 @@ async function vfStartup(){
     splash.remove();
   }
   await refresh();
+  document.documentElement.removeAttribute('data-vf-start');
   vfStarted=true;
   if(location.hash)await openRehearsalBookmark();
   if(/^#(?:live|prova)/.test(location.hash) && view!=='live')void processBeatPreparation();
@@ -5138,7 +5145,10 @@ window.addEventListener('hashchange',()=>{
   if(vfStarted && !vfGate && view==='songs' && !document.querySelector('dialog[open]') &&
      /^#(?:brano|prova)\//.test(location.hash))void openRehearsalBookmark();
 });
-window.vfBoot=Promise.resolve(window.vfI18nReady).catch(()=>{}).then(vfStartup).catch(error=>showToast(`${tr('VoiceFollowing non si apre:')} ${error.message}`));
+window.vfBoot=Promise.resolve(window.vfI18nReady).catch(()=>{}).then(vfStartup).catch(error=>{
+  document.documentElement.removeAttribute("data-vf-start");
+  showToast(`${tr('VoiceFollowing non si apre:')} ${error.message}`);
+});
 setInterval(()=>{if(data.jobs.some(item=>item.status==='running'))refresh().catch(()=>{})},3500);
 setInterval(()=>checkUpdateStatus().catch(()=>{}),60000);
 

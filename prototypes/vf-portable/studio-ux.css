@@ -791,3 +791,17 @@ dialog.vf-file-editor :is(textarea,.button.secondary) {background:#fff;color:#1b
   #view-songs #song-detail .song-document .song-document-grid :is(#chordpro-editor,#chordpro-preview) {padding:8px}
   #view-songs #song-detail .song-document .song-document-grid {gap:6px}
 }
+
+/* Pick a language before showing any localized controls. */
+#vf-language::backdrop{background:linear-gradient(148deg,#f4f9ff 4%,#d1e6fd 100%)}
+#vf-language{width:min(415px,92vw); border-radius:20px; box-shadow:0 20px 60px #19345621;border:1px solid #c1d9f4;padding:32px;background:#fff;color:#12243c}
+#vf-language form{display:grid;grid-template-columns:1fr;gap:12px}
+#vf-language strong{display:flex;align-items:center;font-size:clamp(23px,6.3vw,30px);margin-bottom:18px;letter-spacing:-.7px}
+#vf-language label{font-size:16px;font-weight:650}
+#vf-language select,#vf-language button{border-radius:11px;width:100%;height:50px;min-width:0;font:inherit;font-weight:650}
+#vf-language select{color:#12243c;background:#f0f7ff;border:1px solid #96b6db;padding:0 12px}
+#vf-language button{background:#ffcf39;color:#142340;border:0;margin-top:8px}
+#vf-language small:empty{display:none}
+html[data-vf-start] body > :not(#vf-language) { visibility: hidden !important }
+html[data-vf-start] body {background:linear-gradient(148deg,#f4f9ff 4%,#d1e6fd 100%)!important}
+@media (max-width:440px){#vf-language {padding:22px; max-width:94vw}}
