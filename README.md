@@ -1,8 +1,29 @@
 # VoiceFollowing
 
-**1.1.0 RC4 · 1 January 2027** · [Download](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4)
+**1.1.0 RC4 · 1 January 2027** · [Release notes](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4)
 
 **English** · [Italiano](README.it.md)
+
+Choose **one download**. Each package includes Studio and LIVE, ready to use.
+
+- **[Download for Windows x64](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-Windows-x64.zip)** · ZIP · 283 MB
+- **[Download for Mac · Apple Silicon (M1, M2, …)](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Silicon-test1.zip)** · ZIP · Test 1 · 130 MB
+- **[Download for Mac · Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Intel-test1.zip)** · ZIP · Test 1 · 131 MB
+- **[Download for Linux x86_64](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-Linux-x86_64.tar.gz)** · tar.gz · 121 MB
+
+**Windows** · Choose **Extract all** in a new folder you can write to. Double-click **VoiceFollowing.exe** and keep the **Programma** folder next to it. Windows may show a [SmartScreen warning](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) because the launcher is unsigned.
+
+**Mac** · Requires macOS 13.4 or later. Check **Apple menu → About This Mac** for your chip. Unzip and double-click **VoiceFollowing.app** in Finder. These test builds are signed locally and have not been notarized by Apple. [Gatekeeper](https://support.apple.com/en-us/102445) may block them.
+
+<details>
+<summary>First launch, security warnings and Linux instructions</summary>
+
+- Only open a download whose source you trust. Keep system protections enabled. Stop if your computer reports malware or a damaged file.
+- **Windows** requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If it is already installed, you are set.
+- **Mac** may ask to download the audio tools FFmpeg and ffprobe. The app opens in your browser and runs locally.
+- **Linux** was built on Ubuntu 24.04. Install FFmpeg and ffprobe, extract the archive and run `bash VoiceFollowing.command` in the extracted folder.
+
+</details>
 
 **Turn your setlist into backing tracks.** Mute the part you want to play and save a separate mix for each song. On stage, read the lyrics and chords alongside your setlist and mixer. If you sing without a backing track, VoiceFollowing can follow your voice and scroll the lyrics as you sing.
 
@@ -10,7 +31,7 @@ By **Nizix · HTNZ Lab**. Free and open source for Windows, macOS and Linux. No 
 
 **The interface and quick guide are available in 30 languages**, counting Simplified and Traditional Chinese separately. **Follow voice** currently supports singing in English and Italian.
 
-[Download VoiceFollowing](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Quick guide](prototypes/vf-portable/Manuale.html) · [Report an issue](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Support development](https://htnzlab.it/voicefollowing/contributo)
+[Quick guide](prototypes/vf-portable/Manuale.html) · [Report an issue](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Support development](https://htnzlab.it/voicefollowing/contributo)
 
 ![VoiceFollowing in LIVE mode with chords below the lyrics, the setlist and a six-channel mixer with the bass muted](docs/voicefollowing-live.png)
 
@@ -26,10 +47,6 @@ By **Nizix · HTNZ Lab**. Free and open source for Windows, macOS and Linux. No 
 **Upgrading** · Export your setlist first. Extract RC4 into a new folder, import the archive and check the mix before retiring your previous copy. Automatic lyrics lookup sends song metadata to LRCLIB. You can turn it off in the lyrics options.
 
 ## Get started
-
-**RC4 test 1 · macOS 13.4 or later** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Silicon-test1.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Intel-test1.zip). Check About This Mac to choose the right build and open VoiceFollowing.app from Finder. [Test instructions and limitations](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4).
-
-**Security** — Mac packages are locally signed and have not been notarized by Apple. Gatekeeper may block them. If macOS reports damage or malware, stop and leave security protections enabled.
 
 [Changelog](CHANGELOG.md)
 

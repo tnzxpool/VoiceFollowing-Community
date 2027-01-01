@@ -1,8 +1,29 @@
 # VoiceFollowing
 
-**1.1.0 RC4 · 1 gennaio 2027** · [Scarica](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4)
+**1.1.0 RC4 · 1 gennaio 2027** · [Novità della versione](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4)
 
 [English](README.md) · **Italiano**
+
+Scegli **un solo download**. Ogni pacchetto contiene Studio e LIVE già compilati.
+
+- **[Scarica per Windows x64](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-Windows-x64.zip)** · ZIP · 283 MB
+- **[Scarica per Mac · Apple Silicon (M1, M2, …)](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Silicon-test1.zip)** · ZIP · Test 1 · 130 MB
+- **[Scarica per Mac · Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Intel-test1.zip)** · ZIP · Test 1 · 131 MB
+- **[Scarica per Linux x86_64](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-Linux-x86_64.tar.gz)** · tar.gz · 121 MB
+
+**Windows** · Scegli **Estrai tutto** e indica una cartella nuova in cui puoi scrivere. Fai doppio clic su **VoiceFollowing.exe**. Lascia la cartella **Programma** accanto al file. L’eseguibile è privo di firma digitale e [SmartScreen](https://learn.microsoft.com/it-it/windows/apps/package-and-deploy/smartscreen-reputation) può mostrare un avviso.
+
+**Mac** · Serve macOS 13.4 o successivo. Controlla il processore in **menu Apple → Informazioni su questo Mac**. Estrai lo ZIP e fai doppio clic su **VoiceFollowing.app** nel Finder. Entrambe le versioni di prova hanno firma locale e sono prive di notarizzazione Apple. [Gatekeeper](https://support.apple.com/it-it/102445) può bloccare l’apertura.
+
+<details>
+<summary>Primo avvio, avvisi di sicurezza e istruzioni Linux</summary>
+
+- Apri solo file di cui conosci la provenienza. Lascia attive le protezioni di sistema. Se il computer segnala malware o un file danneggiato, fermati.
+- Su **Windows** serve [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Se è già presente, sei a posto.
+- Su **Mac** l’app può chiederti di scaricare gli strumenti audio FFmpeg e ffprobe. Si apre nel browser e funziona sul tuo computer.
+- Su **Linux**, installa FFmpeg e ffprobe ed estrai l’archivio. Nella cartella estratta esegui `bash VoiceFollowing.command`. Il pacchetto è stato compilato su Ubuntu 24.04.
+
+</details>
 
 **Dalla scaletta alle basi per le prove.** Togli lo strumento che vuoi suonare e salva un mix diverso per ogni brano. Sul palco hai davanti testo, accordi, scaletta e mixer. Se canti senza base, VoiceFollowing segue la tua voce e fa scorrere il testo mentre canti.
 
@@ -10,7 +31,7 @@ Di **Nizix · HTNZ Lab**. Gratuito e open source per Windows, macOS e Linux, sen
 
 **L’interfaccia e la guida rapida sono disponibili in 30 lingue**, contando separatamente il cinese semplificato e quello tradizionale. La funzione **Segui voce** riconosce il canto in italiano e inglese.
 
-[Scarica VoiceFollowing](https://htnzlab.it/prodotti/voicefollowing/index.html#download) · [Guida rapida](prototypes/vf-portable/Manuale.html) · [Segnala un problema](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Sostieni lo sviluppo](https://htnzlab.it/voicefollowing/contributo)
+[Guida rapida](prototypes/vf-portable/Manuale.html) · [Segnala un problema](https://github.com/tnzxpool/VoiceFollowing-Releases/issues/new) · [Sostieni lo sviluppo](https://htnzlab.it/voicefollowing/contributo)
 
 ![VoiceFollowing in LIVE con gli accordi sotto le parole, la scaletta e il mixer a sei canali con il basso disattivato](docs/voicefollowing-live.png)
 
@@ -26,10 +47,6 @@ Di **Nizix · HTNZ Lab**. Gratuito e open source per Windows, macOS e Linux, sen
 **Aggiornamento** · Esporta prima la scaletta. Estrai la RC4 in una nuova cartella, importa l’archivio e verifica il mix prima di archiviare la copia precedente. La ricerca automatica dei testi invia i metadati a LRCLIB. Puoi disattivarla in Opzioni testo.
 
 ## Come iniziare
-
-**Prova RC4 test 1 · macOS 13.4 o successivo** — [Apple Silicon](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Silicon-test1.zip) · [Intel](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/VoiceFollowing-1.1.0-RC4-macOS-Intel-test1.zip). Scegli il processore indicato in “Informazioni su questo Mac” e avvia VoiceFollowing.app dal Finder. [Istruzioni e limiti della prova](https://github.com/tnzxpool/VoiceFollowing-Releases/releases/tag/v1.1.0-rc4).
-
-**Sicurezza** — I pacchetti Mac hanno firma locale e sono privi di notarizzazione Apple. Gatekeeper può bloccarli. Se macOS segnala danni o malware, fermati e lascia attive le protezioni.
 
 [Changelog](CHANGELOG.md)
 
