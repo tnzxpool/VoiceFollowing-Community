@@ -8,16 +8,29 @@ import tempfile
 import time
 from urllib.request import urlopen, Request
 
-with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as folder:
-    home = Path(folder)
+def desktop_test(home):
+    # This profile is isolated to the ephemeral runner. Redirect the default
+    # handler locally, and open a real Chrome window per activation.
     capture = home / "links"
     handler = home / "test-browser"
-    handler.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$VF_RECORD"\n')
+    handler.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$VF_RECORD"\n'
+                       'exec google-chrome --user-data-dir="$VF_CHROME" --no-first-run '
+                       '--no-default-browser-check --new-window "$1"\n')
     handler.chmod(0o755)
     data = home / "Musica di prova"
-    env = dict(os.environ, XDG_CURRENT_DESKTOP="Generic", XDG_DATA_HOME=str(data),
-               XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"),
-               BROWSER=str(handler), VF_RECORD=str(capture))
+    handlers = data / "applications"
+    handlers.mkdir(parents=True)
+    (handlers / "vf-test-browser.desktop").write_text(
+        "[Desktop Entry]\nType=Application\nName=Test Browser\nExec=" + str(handler) +
+        " %u\nTerminal=false\nMimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;\n")
+    config = home / "config"
+    config.mkdir()
+    (config/"mimeapps.list").write_text("[Default Applications]\n" + "".join(
+        k + "=vf-test-browser.desktop;\n" for k in ("x-scheme-handler/http","x-scheme-handler/https","text/html")))
+    env = dict(os.environ, XDG_CURRENT_DESKTOP="GNOME", XDG_DATA_HOME=str(data),
+               XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(home / "cache"),
+               BROWSER=str(handler), VF_RECORD=str(capture), VF_CHROME=str(home/"chrome"),
+               NO_AT_BRIDGE="1")
     env.pop("DESKTOP_SESSION", None)
     root = data / "voicefollowing/rc4"
     desktop = Path("/usr/share/applications/voicefollowing.desktop")
@@ -27,16 +40,23 @@ with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as folder:
 
     def launch(count):
         sp.run(["gtk-launch", "voicefollowing"], env=env, check=True, timeout=15)
-        for _ in range(250):
+        for _ in range(160):
             if capture.exists():
                 lines = capture.read_text().splitlines()
                 if len(lines) >= count:
                     assert len(lines) == count
                     url = lines[-1]
                     assert re.fullmatch(r"http://127\.0\.0\.1:\d+/", url)
-                    return url
-            time.sleep(.1)
-        raise AssertionError("Desktop did not invoke browser")
+                    visible = sp.run(["xdotool","search","--onlyvisible","--name","VoiceFollowing"],
+                                     stdout=sp.PIPE, check=False).stdout.splitlines()
+                    if len(visible) >= count:
+                        print("PASS Chrome window", count, flush=True)
+                        return url
+            time.sleep(.2)
+        print("Profile/session/URL", root.exists(), (data/ "voicefollowing/.rc4-session").exists(),
+              len(capture.read_text().splitlines()) if capture.exists() else 0)
+        sp.run(["xdotool","search","--onlyvisible","--name",".","getwindowname","%@"], check=False)
+        raise AssertionError("Desktop did not show the requested Studio window")
 
     def read(base, path):
         with urlopen(base + path, timeout=10) as r:
@@ -76,3 +96,5 @@ with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as folder:
         print("PASS graceful exit and relaunch, profile preserved")
     finally:
         quit_app(url)
+
+desktop_test(Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"])))

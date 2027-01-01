@@ -10,4 +10,4 @@ Each user gets a separate, writable copy of Studio on first launch (about 246 MB
 
 From the repository root on Ubuntu 24.04 with desktop-file-utils and dpkg-dev installed, run `bash live-port/linux-deb/build.sh output`. You may pass a second argument pointing to the RC4 Linux tarball. Its SHA-256 is checked in both cases. The package uses the original RC4 engine and adds the launcher, desktop entry and icon. A new release must have its own payload hash and a migration plan for existing profiles.
 
-The CI workflow installs the .deb on an isolated runner, invokes the desktop entry, checks local playback capabilities, reopens and quits the same session, then verifies persistence through another start. It uses a test browser handler, not a physical desktop.
+The CI workflow installs the .deb on an isolated runner, invokes the desktop entry, checks local playback capabilities, reopens and quits the same session, then verifies persistence through another start. It checks the browser window under a virtual X display.

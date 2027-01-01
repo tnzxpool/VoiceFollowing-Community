@@ -56,7 +56,12 @@ def profile(base):
 
 def desktop_open(value):
     # This application runs locally. Do not mark the URL as an executable.
-    result = subprocess.run(["/usr/bin/xdg-open", str(value)], check=False)
+    result = subprocess.Popen(["/usr/bin/xdg-open", str(value)], start_new_session=True)
+    try:
+        result.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        # Some desktop handlers wait until the entire browser exits.
+        return
     if result.returncode:
         raise RuntimeError(tr("Could not open the default application. Check your desktop settings.",
                               "Impossibile aprire l'app predefinita. Controlla le impostazioni del desktop."))
