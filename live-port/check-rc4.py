@@ -20,7 +20,7 @@ state = json.loads(read('api/state'))
 profiles = state['studioProfiles']
 assert state['app']['version'] == '1.1.0 RC4'
 assert not state['library'] and not state['jobs']
-assert state['capabilities']['trackPeaks']
+assert all(state['capabilities'][k] for k in ('trackPeaks', 'tempoLive', 'tempoPreview', 'beatMap'))
 print(len(profiles), 'profiles',sum(bool(p['engineReady']) for p in profiles),'ready')
 assert len(profiles)==35 and all(p['engineReady'] for p in profiles)
 assert b'RC4' in read('') and b'vfPackagePlatform' in read('app.js') and b'/app.js' in read('')

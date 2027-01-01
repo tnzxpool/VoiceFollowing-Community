@@ -1,0 +1,20 @@
+VoiceFollowing RC4 · Time adjustment
+
+Rubber Band 4.0.0, copyright 2007–2024 Particular Programs Ltd.
+Author Chris Cannam. GPL version 2 or later. See COPYING alongside
+the utility (COPYING.txt on Windows). This is a separate command-line
+utility invoked for fixed-tempo audio processing.
+
+libsndfile 1.2.2, copyright Erik de Castro Lopo and contributors.
+LGPL version 2.1 or later. See libsndfile-COPYING.txt. This library
+is loaded separately by Rubber Band and may be replaced by an
+ABI-compatible build. The Windows files come from the upstream GPL
+command-line package. Unix builds use live-port/build-tempo.sh.
+
+Corresponding source archives in the same release:
+https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/rubberband-4.0.0.tar.bz2
+https://github.com/tnzxpool/VoiceFollowing-Releases/releases/download/v1.1.0-rc4/libsndfile-1.2.2.tar.xz
+
+Upstream:
+https://breakfastquay.com/rubberband/
+https://github.com/libsndfile/libsndfile/releases/tag/1.2.2
