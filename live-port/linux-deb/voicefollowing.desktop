@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=VoiceFollowing
+GenericName=Backing tracks and live lyrics
+GenericName[it]=Basi e testi dal vivo
+Comment=Prepare a mix and follow lyrics and chords on stage
+Comment[it]=Prepara il mix e segui testi e accordi sul palco
+Exec=/usr/bin/voicefollowing
+TryExec=/usr/bin/voicefollowing
+Icon=voicefollowing
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=music;lyrics;chords;setlist;mixer;
+Keywords[it]=musica;testi;accordi;scaletta;mixer;
+Actions=Files;
+
+[Desktop Action Files]
+Name=Manual and demo
+Name[it]=Manuale e demo
+Exec=/usr/bin/voicefollowing --files

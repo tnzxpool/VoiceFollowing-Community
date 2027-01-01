@@ -1,0 +1,36 @@
+name: Ubuntu desktop package
+on:
+  push:
+    branches: [verify-rc4-linux-deb]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare disposable desktop
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends desktop-file-utils libgtk-3-bin xvfb xauth dbus-x11
+      - name: Package and install the pinned Studio build
+        run: |
+          bash live-port/linux-deb/build.sh output
+          dpkg-deb --info output/*.deb
+          sudo apt-get install -y --no-install-recommends ./output/*.deb
+          dpkg -V voicefollowing
+          desktop-file-validate /usr/share/applications/voicefollowing.desktop
+      - name: Exercise actual application menu entry and return to session
+        run: |
+          timeout 110s xvfb-run -a dbus-run-session -- python3 -B live-port/linux-deb/test-desktop.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Ubuntu-amd64
+          path: output/VoiceFollowing-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

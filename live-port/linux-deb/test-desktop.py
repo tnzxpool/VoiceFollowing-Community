@@ -1,0 +1,78 @@
+"""Exercise the actual installed menu entry, using a local URL recorder."""
+from pathlib import Path
+import json
+import os
+import re
+import subprocess as sp
+import tempfile
+import time
+from urllib.request import urlopen, Request
+
+with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as folder:
+    home = Path(folder)
+    capture = home / "links"
+    handler = home / "test-browser"
+    handler.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$VF_RECORD"\n')
+    handler.chmod(0o755)
+    data = home / "Musica di prova"
+    env = dict(os.environ, XDG_CURRENT_DESKTOP="Generic", XDG_DATA_HOME=str(data),
+               XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"),
+               BROWSER=str(handler), VF_RECORD=str(capture))
+    env.pop("DESKTOP_SESSION", None)
+    root = data / "voicefollowing/rc4"
+    desktop = Path("/usr/share/applications/voicefollowing.desktop")
+    assert desktop.is_file() and "Terminal=false" in desktop.read_text()
+    assert Path("/usr/share/icons/hicolor/scalable/apps/voicefollowing.svg").is_file()
+    assert not root.exists()
+
+    def launch(count):
+        sp.run(["gtk-launch", "voicefollowing"], env=env, check=True, timeout=15)
+        for _ in range(250):
+            if capture.exists():
+                lines = capture.read_text().splitlines()
+                if len(lines) >= count:
+                    assert len(lines) == count
+                    url = lines[-1]
+                    assert re.fullmatch(r"http://127\.0\.0\.1:\d+/", url)
+                    return url
+            time.sleep(.1)
+        raise AssertionError("Desktop did not invoke browser")
+
+    def read(base, path):
+        with urlopen(base + path, timeout=10) as r:
+            return r.read()
+
+    def quit_app(base):
+        with urlopen(Request(base+"api/session/exit", data=b"",
+                             headers={"Origin":base[:-1],"X-VF-Exit":"desktop"}), timeout=10):
+            pass
+        for _ in range(150):
+            if not (data / "voicefollowing/.rc4-session").read_bytes():
+                break
+            time.sleep(.1)
+        else:
+            raise AssertionError("Studio did not exit")
+
+    url = launch(1)
+    try:
+        state = json.loads(read(url, "api/state"))
+        assert state["app"]["version"] == "1.1.0 RC4"
+        assert not state["library"] and not state["setlists"] and not state["jobs"]
+        assert all(state["capabilities"][k] for k in ("trackPeaks","tempoLive","tempoPreview","beatMap"))
+        assert len(state["studioProfiles"]) == 35 and all(p["engineReady"] for p in state["studioProfiles"])
+        assert b"vfPackagePlatform" in read(url, "app.js") and b"/app.js" in read(url,"")
+        assert (root / "Manuale.html").stat().st_size and (root / "Quattro-accordi.vfset").stat().st_size
+        assert launch(2) == url
+        print("PASS menu launch, empty library, tempo, 35 profiles, second click reopens running Studio")
+        sentinel = root / "Programma/data/keep-test.txt"
+        sentinel.write_text("test")
+        inode = (root / "Programma/vf-server-rs").stat().st_ino
+    finally:
+        quit_app(url)
+    url = launch(3)
+    try:
+        assert json.loads(read(url, "api/state"))["app"]["version"] == "1.1.0 RC4"
+        assert sentinel.read_text() == "test" and (root / "Programma/vf-server-rs").stat().st_ino == inode
+        print("PASS graceful exit and relaunch, profile preserved")
+    finally:
+        quit_app(url)
