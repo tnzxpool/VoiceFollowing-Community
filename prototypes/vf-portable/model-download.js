@@ -96,7 +96,7 @@
         status.textContent = `${tr('Download in corso')} · ${Math.round(meter.value / 1048576)} / ${Math.round(meter.max / 1048576)} MB`;
         continue;
       }
-      const hints = [profile.message || (download?.status === 'error' ? 'Download non riuscito' : '')];
+      const hints = [profile.message || (download?.status === 'error' ? (download.error || 'Download non riuscito') : '')];
       if (info?.engineReady === false) hints.push('Motore non disponibile');
       if (info?.installed && !info.available) hints.push('Già installato');
       if (info?.memoryReady === false) hints.push('Memoria insufficiente per usare questo modello');
@@ -430,7 +430,7 @@ function initSetup(){
       if(!active)delete row._sample;
       row.querySelector('b').textContent=active
         ? (d.totalBytes ? tr('Download')+' '+Math.round(100*d.downloadedBytes/d.totalBytes)+'%' : tr('Download in corso'))
-        : reasonText||(d?.status==='error'?tr('Download non riuscito'):'');
+        : (d?.status==='error'?tr(d.error||'Download non riuscito'):reasonText);
       if(active&&d.totalBytes>0&&Number.isFinite(d.downloadedBytes)){
         const now=performance.now(),x=d.downloadedBytes;
         if(!row._sample||x<row._sample.x)row._sample={now,x};
