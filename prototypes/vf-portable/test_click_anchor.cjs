@@ -13,13 +13,13 @@ test('senza click non pianifica count-in',async()=>{let clicks=[];const m={conte
 test('four ticks lead to the first measured beat after a long intro',async()=>{
  const output=[];
  const mixer={context:{currentTime:10,resume:async()=>{}},speed:1.25,beatMap:[6.25,6.875,7.5],
-   click:{enabled:true,auto:true,detected:true,bpm:120,offset:0},
+   click:{enabled:true,auto:true,detected:true,bpm:120,offset:0,phaseTrimMs:-30},
    engine:{latencySeconds:.2,currentPosition:()=>0,play:async function(when){this.anchorTime=when},pause:async()=>{}},
    stopClickSources(){},scheduleClickAt(time){output.push(time)},scheduleClicks(){},tick(){}};
  await context.play.call(mixer);
  assert.equal(output.length,4);
  for(let index=0;index<4;index++){
-   assert.ok(Math.abs(output[index]-(mixer.engine.anchorTime+5-(4-index)*.5))<1e-8);
+   assert.ok(Math.abs(output[index]-(mixer.engine.anchorTime+5-(4-index)*.5-.03))<1e-8);
  }
 });
 const processor=vm.runInNewContext(src.slice(src.indexOf('function vfContinuousClickGrid('),src.indexOf('function validatePreparedBeatMap('))+
@@ -50,4 +50,23 @@ test('il salto in play cancella il vecchio piano e programma subito i nuovi colp
  clock.seek=async p=>{clock.anchorPosition=p;clock.currentPosition=()=>p;clock.anchorTime=105;clock.playing=true};
  mixer.scheduleClicks();await mixer.seek(131);assert.equal(plans.length,2);assert.ok(stops.includes(undefined));
  assert.equal(plans[1][0],105);assert.equal(plans[1].at(-1),123.5);
+});
+
+test('la correzione di fase ricalcola il click in millisecondi senza modificare la mappa',()=>{
+ const beats=[1.2,1.67,2.21];
+ const {mixer,plans}=transport({rate:1.25,map:beats,end:2.4});
+ mixer.scheduleClicks();
+ const before=[...plans[0]];
+ mixer.setClick({...mixer.click,phaseTrimMs:30});
+ assert.equal(plans.length,2);
+ assert.deepEqual(mixer.beatMap,beats);
+ for(const [index,time] of plans[1].entries())assert.ok(Math.abs(time-before[index]-.03)<1e-8);
+});
+test('la scaletta ripristina la propria correzione e apre gli archivi precedenti',()=>{
+ const source=src.slice(src.indexOf('function settingsFor('),src.indexOf('function allSettings('));
+ const settings=vm.runInNewContext(source+'\nsettingsFor',{defaultLevels:()=>({})});
+ const list={songIds:['song-a','song-b'],settings:[{click:{auto:true,phaseTrimMs:-30}},{}]};
+ assert.equal(settings(list,0).click.phaseTrimMs,-30);
+ assert.equal(settings(list,0).click.auto,true);
+ assert.equal(settings(list,1).click.phaseTrimMs,undefined);
 });

@@ -5,7 +5,7 @@ const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
 export class VFLiveStretch {
   static async create({context, stems, destination=context?.destination, blockSeconds=2,
-                       aheadSeconds=8, retainedSeconds=3, leadSeconds=.2}) {
+                       aheadSeconds=8, retainedSeconds=3, leadSeconds=.2, initialPosition=0}) {
     if(!context||!destination||!Array.isArray(stems)||!stems.length||stems.length>12)throw Error('Invalid audio configuration');
     const first=stems[0]?.buffer||stems[0]?.source;
     if(!first||!first.length||first.sampleRate!==context.sampleRate)throw Error('Audio sample rate must match the output');
@@ -18,7 +18,9 @@ export class VFLiveStretch {
     }
     if(blockSeconds<=0||aheadSeconds<blockSeconds||retainedSeconds<1||leadSeconds<.1)throw Error('Invalid streaming window');
     const player=new VFLiveStretch(context,stems,destination,{blockSeconds,aheadSeconds,retainedSeconds,leadSeconds});
-    await player.reset(0);
+    // Prime the requested source time once, with the same end margin as LIVE seek.
+    const start=Number.isFinite(initialPosition)?initialPosition:0;
+    await player.reset(clamp(start,0,Math.max(0,player.duration-.05)));
     return player;
   }
   constructor(context,stems,destination,options){

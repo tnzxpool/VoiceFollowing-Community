@@ -50,6 +50,7 @@
     safeLink(source, data.sourceUrl); safeLink(terms, data.authorTermsUrl);
     start.textContent = tr('Scarica il modello'); later.textContent = tr(manageOpen ? 'Chiudi' : 'Più tardi');
     start.hidden = installed;
+    remove.textContent = tr('Rimuovi i pesi');
     remove.hidden = !scnet || !installed;
     const activeOptional = optionalDownloading(data);
     remove.disabled = inFlight || activeOptional;
@@ -62,7 +63,7 @@
       statusNode.textContent = `${tr('Download in corso')} · ${Math.round(received / 1048576)} / ${Math.round(total / 1048576)} MB`;
     } else {
       progress.removeAttribute('value');
-      statusNode.textContent = data.actionError || (conflict ? tr('Modello presente ma non riconosciuto') : data.status === 'error' ? tr('Download non riuscito') : downloading ? tr('Download in corso') : installed ? tr('Modello scaricato') : '');
+      statusNode.textContent = data.actionError ? tr(data.actionError) : (conflict ? tr('Modello presente ma non riconosciuto') : data.status === 'error' ? tr('Download non riuscito') : downloading ? tr('Download in corso') : installed ? tr('Modello scaricato') : '');
     }
     for (const profile of optionalProfiles) {
       const {element, consent, button, status, meter, link, secondLink, termsLink, note} = profile;
@@ -83,7 +84,7 @@
         profile.id === 'whisper-tiny' ? tr('Scarica Whisper Tiny per sincronizzare il testo sulla voce. La scheda su Hugging Face indica Apache 2.0. OpenAI distribuisce i pesi originali con licenza MIT.') : '';
       note.hidden = !note.textContent;
       button.textContent = tr('Scarica il modello');
-      button.hidden = consent.parentElement.hidden = info?.available === true;
+      button.hidden = consent.parentElement.hidden = info?.available === true || info?.installed === true;
       const blocked = !download || !info.engineReady || !info.diskReady || !info.memoryReady || (profile.id === 'cpu5' && !installed);
       consent.disabled = inFlight || downloading || activeOptional || blocked;
       button.disabled = consent.disabled || !consent.checked;
@@ -97,11 +98,12 @@
       }
       const hints = [profile.message || (download?.status === 'error' ? 'Download non riuscito' : '')];
       if (info?.engineReady === false) hints.push('Motore non disponibile');
+      if (info?.installed && !info.available) hints.push('Già installato');
       if (info?.memoryReady === false) hints.push('Memoria insufficiente per usare questo modello');
-      if (info?.diskReady === false) hints.push('Spazio su disco insufficiente per scaricare il modello');
+      if (info?.diskReady === false) hints.push(info.installed?'Spazio su disco insufficiente':'Spazio su disco insufficiente per scaricare il modello');
       if (profile.id === 'cpu5' && !installed) hints.push('Scarica prima SCNet');
       if (info?.available) hints.push('Modello pronto');
-      if (info && !download && !info.available) hints.push('Download del modello non disponibile');
+      if (info && !download && !info.available && !info.installed) hints.push('Download del modello non disponibile');
       status.textContent = hints.filter(Boolean).map(tr).join(' · ');
     }
   }
@@ -121,7 +123,7 @@
 
   async function refresh() {
     const response = await fetch('/api/model-status', {cache:'no-store'});
-    if (!response.ok) throw new Error('Stato dei modelli non disponibile. Riprova.');
+    if (!response.ok) throw new Error(tr('Stato dei modelli non disponibile. Riprova.'));
     const data = await response.json();
     if (!data || !['idle','downloading','available','conflict','error'].includes(data.status) || typeof data.available !== 'boolean') throw new Error('status');
     const changed = data.available !== lastState?.available || data.localProfiles?.some(profile =>
@@ -186,7 +188,7 @@
       await refresh();
     } catch (error) {
       profile.message = error.message;
-      if(fromEditor)throw error;
+      if(fromEditor)throw new Error(tr(error.message));
     } finally { inFlight = false; render(); }
   }
 
@@ -196,10 +198,10 @@ function initSetup(){
   const dialog=document.createElement('dialog');
   dialog.id='vf-first';
   dialog.setAttribute('aria-labelledby','first-title');
-  dialog.innerHTML=`<div class="first-band"><b>VF</b> VoiceFollowing <small>1.1.0 · RC3</small></div>
+  dialog.innerHTML=`<div class="first-band"><b>VF</b> VoiceFollowing <small>1.1.0 · RC4</small></div>
     <div class="first-content"><h2 id="first-title">Prepara il tuo studio</h2>
     <p>Scegli cosa vuoi fare su questo PC. Puoi cambiare idea in <b>Modelli</b> in qualsiasi momento.</p>
-    <label class="first-video vfDemand"><input type="checkbox" id="vf-demand"><span>Scarica i modelli solo quando servono<small>Autorizzo il download dai fornitori dei modelli elencati, su mia richiesta d’uso. Ogni modello ha condizioni proprie. Posso revocare la scelta in Modelli.</small></span></label>
+    <label class="first-video vfDemand"><input type="checkbox" id="vf-demand"><span>Scarica i modelli solo quando servono<small>Autorizzo il download dai fornitori al primo utilizzo. Ogni modello resta su questo PC e ha condizioni proprie. Posso revocare la scelta in Modelli.</small></span></label>
     <details id="more-profiles"><summary>Modelli, dimensioni e condizioni</summary><div id="first-options"></div><div id="extra-profiles"></div><p id="specialist-status"></p></details>
     <label class="first-video"><input type="checkbox" id="vf-video-choice"><span>Autorizzo la preparazione da YouTube<small>Selezionerò solo video che posso scaricare ed elaborare. Il download parte quando premo Separa.</small></span></label>
     <p id="first-note" role="status"></p>
@@ -214,6 +216,11 @@ function initSetup(){
     ['studio-strings','Archi da Altri','Archi · Studio','Violino, viola e altri archi suonati con arco.'],
     ['studio-choir','Cori da Voce','Cori · Studio','Isola le voci di accompagnamento.'],
     ['studio-drums','Batteria dedicata','Batteria · Studio','Rifinisce la traccia Batteria.']);
+  items.push(
+    ['studio-harmonica','Armonica','Armonica / Studio','BS-RoFormer (CPU)'],
+    ['studio-organ','Organo','Organo / Studio','Organo generico. Da provare anche sull’Hammond.'],
+    ['studio-accordion','Fisarmonica','Fisarmonica / Studio','BS-RoFormer (CPU)'],
+    ['studio-synth','Sintetizzatore','Sintetizzatore / Studio','BS-RoFormer (CPU)']);
   items.push(...[["studio-guitar", "Chitarra", "Chitarra / Studio", "BS-RoFormer (CPU)"], ["studio-piano", "Piano", "Piano / Studio", "BS-RoFormer (CPU)"], ["studio-percussion", "Percussioni", "Percussioni / Studio", "BS-RoFormer (CPU)"], ["studio-wind", "Fiati", "Fiati / Studio", "BS-RoFormer (CPU)"], ["studio-woodwind", "Legni", "Legni / Studio", "BS-RoFormer (CPU)"], ["studio-brass", "Ottoni", "Ottoni / Studio", "BS-RoFormer (CPU)"], ["studio-violin", "Violino", "Violino / Studio", "BS-RoFormer (CPU)"], ["studio-viola", "Viola", "Viola / Studio", "BS-RoFormer (CPU)"], ["studio-cello", "Violoncello", "Violoncello / Studio", "BS-RoFormer (CPU)"], ["studio-doublebass", "Contrabbasso", "Contrabbasso / Studio", "BS-RoFormer (CPU)"], ["studio-flute", "Flauto", "Flauto / Studio", "BS-RoFormer (CPU)"], ["studio-oboe", "Oboe", "Oboe / Studio", "BS-RoFormer (CPU)"], ["studio-clarinet", "Clarinetto", "Clarinetto / Studio", "BS-RoFormer (CPU)"], ["studio-bassoon", "Fagotto", "Fagotto / Studio", "BS-RoFormer (CPU)"], ["studio-saxophone", "Sassofono", "Sassofono / Studio", "BS-RoFormer (CPU)"], ["studio-trumpet", "Tromba", "Tromba / Studio", "BS-RoFormer (CPU)"], ["studio-trombone", "Trombone", "Trombone / Studio", "BS-RoFormer (CPU)"], ["studio-tuba", "Tuba", "Tuba / Studio", "BS-RoFormer (CPU)"], ["studio-frenchhorn", "Corno", "Corno / Studio", "BS-RoFormer (CPU)"], ["studio-kick", "Cassa", "Cassa / Studio", "BS-RoFormer (CPU)"], ["studio-snare", "Rullante", "Rullante / Studio", "BS-RoFormer (CPU)"], ["studio-toms", "Tom", "Tom / Studio", "BS-RoFormer (CPU)"], ["studio-hh", "Hi-hat", "Hi-hat / Studio", "BS-RoFormer (CPU)"], ["studio-congas", "Congas", "Congas / Studio", "BS-RoFormer (CPU)"], ["studio-tambourine", "Tamburello", "Tamburello / Studio", "BS-RoFormer (CPU)"], ["studio-timpani", "Timpani", "Timpani / Studio", "BS-RoFormer (CPU)"], ["studio-electricguitar", "Chitarra elettrica", "Chitarra elettrica / Studio", "BS-RoFormer (CPU)"], ["studio-acousticguitar", "Chitarra acustica", "Chitarra acustica / Studio", "BS-RoFormer (CPU)"]]);
   const choice=el('vf-video-choice');
   try{choice.checked=localStorage.getItem('vf-video-action-v2')==='1'}catch{}
@@ -249,7 +256,7 @@ function initSetup(){
     try{
       if(allow.checked)localStorage.setItem(key,JSON.stringify(catalog()));else localStorage.removeItem(key);
       notice=allow.checked?'Download al primo utilizzo autorizzato. Nessun download avviato.':'Download automatici disattivati.';
-      const skip=el('first-skip');skip.textContent='Continua';
+      const skip=el('first-skip');skip.textContent=tr('Continua');
     }catch{allow.checked=false;notice='Non posso salvare la preferenza in questo browser.'}
     document.dispatchEvent(new Event('vf-demand-changed'));paint()
   };
@@ -257,6 +264,22 @@ function initSetup(){
     id=canonical(id);const p=info(id);
     return p&&!p.available&&!p.installed&&p.status!=='conflict'&&p.engineReady!==false&&p.memoryReady!==false&&p.diskReady!==false&&
       identity(id)&&choices.has(id)?(p.download||p).totalBytes:0;
+  }
+  function modelLabel(sub, bytes=0) {
+    // Translate the instrument, preserving the Studio suffix, product name and units.
+    const [profile, approx] = sub.split(' · circa ');
+    const suffix = profile.match(/ (?:·|\/) Studio$/)?.[0] || '';
+    const name = suffix ? tr(profile.slice(0, -suffix.length)) + suffix : tr(profile);
+    if(bytes>0)return name+' · '+Math.round(bytes/1000000)+' MB';
+    return approx ? name+' · '+tr('circa')+' '+approx : name;
+  }
+  function translateGate(gate){
+    for(const node of gate.querySelectorAll('strong,p,a,button')){
+      for(const part of node.childNodes){
+        if(part.nodeType===3 && part.nodeValue.trim() && part.nodeValue.trim()!=='·')
+          part.nodeValue=tr(part.nodeValue);
+      }
+    }
   }
   async function request(id){
     id=canonical(id);
@@ -266,8 +289,9 @@ function initSetup(){
     if(!bytes)throw Error(problem(id)||'Modello non disponibile.');
     const d=info(id).download||info(id);
     const dialog=document.createElement('dialog');dialog.className='vfGate';
-    dialog.innerHTML='<strong></strong><p>Per questa operazione serve un modello locale. Verifica le condizioni del modello prima di scaricarlo.</p><p><a target="_blank" rel="noopener noreferrer">Fonte</a> · <a target="_blank" rel="noopener noreferrer">Condizioni</a></p><button class="button secondary" type="button">Annulla</button> <button class="button primary" type="button">Autorizzo e scarico</button>';
-    dialog.querySelector('strong').textContent=choices.get(id).sub.split(' · ')[0]+' · '+Math.ceil(bytes/1e6)+' MB';
+    dialog.innerHTML='<strong></strong><p>Il modello si scarica una volta e resta su questo PC. Verifica le condizioni prima di scaricarlo.</p><p><a target="_blank" rel="noopener noreferrer">Fonte</a> · <a target="_blank" rel="noopener noreferrer">Condizioni</a></p><button class="button secondary" type="button">Annulla</button> <button class="button primary" type="button">Autorizzo e scarico</button>';
+    translateGate(dialog);
+    dialog.querySelector('strong').textContent=tr(choices.get(id).sub.split(' · ')[0])+' · '+Math.ceil(bytes/1e6)+' MB';
     const links=dialog.querySelectorAll('a');links[0].href=d.sourceUrl;links[1].href=d.authorTermsUrl;
     document.body.append(dialog);
     const ok=await new Promise(resolve=>{
@@ -298,12 +322,22 @@ function initSetup(){
     id=canonical(id);
     if(busy||inFlight)throw Error('Preparazione già in corso. Attendi prima di riprovare.');
     busy=true;paint();
-    const modal=document.createElement('dialog');modal.className='vfGate';
+    const quiet=!once&&permitted(id);
+    const modal=document.createElement(quiet?'div':'dialog');modal.className=quiet?'vfGate vfAutoLoad':'vfGate';
     modal.innerHTML='<strong>Preparo il modello</strong><p role="status" class="deskWaiting">Verifica dei requisiti…</p><progress></progress><button type="button" class="button secondary">Annulla operazione</button>';
+    translateGate(modal);
     const msg=modal.querySelector('p'),meter=modal.querySelector('progress');
-    document.body.append(modal);
+    if(quiet){
+      const cancel=modal.querySelector('button');
+      cancel.title=cancel.textContent+'. '+tr('Il download può continuare in Modelli.');
+      cancel.setAttribute('aria-label',cancel.title);
+      cancel.textContent='×';
+      if(typeof modal.showPopover==='function')modal.setAttribute('popover','manual');
+    }
+    const host=quiet?document.querySelector('dialog[open]:modal'):null;
+    (host||document.body).append(modal);
     let stopped=false;
-    const stop=()=>{stopped=true;modal.close()};
+    const stop=()=>{stopped=true;if(quiet)modal.remove();else modal.close()};
     modal.querySelector('button').onclick=stop;
     modal.oncancel=stop;
     function verify(k){
@@ -312,13 +346,16 @@ function initSetup(){
       const issue=problem(k,once);if(issue)throw Error(issue)
     }
     try{
-      modal.showModal();
+      if(quiet)modal.showPopover?.();else modal.showModal();
       await refresh();
       for(const k of (id==='cpu5'?['scnet-cpu',id]:[id])){
         verify(k);if(info(k)?.available)continue;
         if(!permitted(k)&&!(once&&once===identity(k)))throw Error('Autorizza il modello in Modelli.');
-        const display=choices.get(k).sub.split(' · ')[0],started=Date.now();
-        msg.textContent='Scarico '+display+'…';
+        const display=tr(choices.get(k).sub.split(' · ')[0]),started=Date.now();
+        msg.textContent=display+'…';
+        meter.removeAttribute('value');
+        const prior=modal.querySelector('.vf-download-hint');
+        if(prior)prior.hidden=true;
         if((info(k)?.download||info(k))?.status!=='downloading'){
           if(lastState.status==='downloading'||optionalDownloading(lastState))throw Error('Un altro modello è in download. Attendi e riprova.');
           const core=k==='scnet-cpu';
@@ -326,6 +363,21 @@ function initSetup(){
           const result=await r.json();
           if(!r.ok)throw Error(result.error||'Il server non ha avviato il download. Controlla Modelli.');
         }
+        if(stopped)verify(k);
+        let hint=modal.querySelector('.vf-download-hint');
+        if(!hint){
+          hint=document.createElement('small');hint.className='vf-download-hint';
+          hint.textContent=window.vfT?.('Primo utilizzo · scarico il modello')||'Primo utilizzo · scarico il modello';
+          msg.before(hint);
+        }
+        hint.hidden=false;
+        if(!modal.querySelector('.vf-cancel-hint')){
+          const note=document.createElement('small');
+          note.className='vf-cancel-hint';
+          note.textContent=window.vfT?.('Il download può continuare in Modelli.')||'Il download può continuare in Modelli.';
+          meter.after(note);
+        }
+        msg.textContent=tr('Download in corso')+' · '+display+'…';
         for(;;){
           await refresh();verify(k);
           if(info(k)?.available)break;
@@ -335,16 +387,27 @@ function initSetup(){
           if(d.totalBytes>0){
             meter.max=d.totalBytes;meter.value=d.downloadedBytes||0;
             const elapsed=(Date.now()-started)/1000,left=meter.value>0&&elapsed>3?Math.ceil(elapsed*(meter.max-meter.value)/meter.value):0;
-            msg.textContent=display+' · '+Math.round(meter.value/1e6)+' / '+Math.round(meter.max/1e6)+' MB'+(left>0?' · circa '+left+' s':'')
+            msg.textContent=display+' · '+Math.round(meter.value/1e6)+' / '+Math.round(meter.max/1e6)+' MB'+(left>0?' · '+tr('circa')+' '+left+' s':'')
           }
           await new Promise(resolve=>setTimeout(resolve,1100));verify(k)
         }
       }
       verify(id)
     }catch(e){if(e instanceof TypeError)throw Error('Connessione al motore interrotta. Verifica lo stato in Modelli.');throw e}
-    finally{busy=false;modal.close();modal.remove();paint()}
+    finally{busy=false;if(!quiet)modal.close();modal.remove();paint()}
   }
-  Object.assign(window.VFModelSetup,{can,ensure:id=>ensure(id),request,offer,problem,permitted});
+  // Keep the Italian keys inside the model protocol. Localize at the UI boundary.
+  const localized = async action => {
+    try { return await action(); }
+    catch (error) {
+      if(error instanceof Error && error.message)error.message=tr(error.message);
+      throw error;
+    }
+  };
+  Object.assign(window.VFModelSetup,{
+    can, ensure:id=>localized(()=>ensure(id)), request:id=>localized(()=>request(id)),
+    offer, problem:id=>{const key=problem(id);return key?tr(key):''}, permitted
+  });
   const reason=(id,p)=>!p?'Non disponibile in questa versione':p.available?'Pronto':id==='cpu5'&&!lastState?.available?'Installa prima SCNet':id==='scnet-cpu'?(p.status==='conflict'?'File da verificare in Modelli':''):!p.engineReady?'Motore non disponibile':!p.diskReady?'Spazio insufficiente':!p.memoryReady?'Memoria insufficiente':p.installed?'Verifica installazione in Modelli':!p.download?'Download non disponibile':'';
   for(const [id,title,sub,desc] of items){
     const row=document.createElement('div');row.className='first-row';
@@ -357,44 +420,49 @@ function initSetup(){
   function paint(){
     allow.disabled=busy||!Object.keys(catalog()).length;
     const running=lastState?.status==='downloading'||optionalDownloading(lastState);
-    trigger.textContent=running||busy?'Modelli ↓':'Modelli';
+    trigger.textContent=tr('Modelli')+(running||busy?' ↓':'');
     for(const [id,{row,sub}] of choices){
-      const p=info(id),d=p?.download||p,reasonText=reason(id,p);
-      if(d?.totalBytes>0)row.querySelector('small').textContent=sub.split(' · circa')[0]+' · '+Math.round(d.totalBytes/1000000)+' MB';
+      const p=info(id),d=p?.download||p,reasonKey=reason(id,p);
+      const reasonText=[p?.installed&&!p.available?'Già installato':'',reasonKey].filter(Boolean).map(tr).join(' · ');
+      row.querySelector('small').textContent=modelLabel(sub,d?.totalBytes);
       const active=d?.status==='downloading';
       row.classList.toggle('isLoading',active);
       if(!active)delete row._sample;
-      row.querySelector('b').textContent=active?'Download '+(d.totalBytes?Math.round(100*d.downloadedBytes/d.totalBytes)+'%':'in corso'):reasonText||(d?.status==='error'?'Download non riuscito':'');
+      row.querySelector('b').textContent=active
+        ? (d.totalBytes ? tr('Download')+' '+Math.round(100*d.downloadedBytes/d.totalBytes)+'%' : tr('Download in corso'))
+        : reasonText||(d?.status==='error'?tr('Download non riuscito'):'');
       if(active&&d.totalBytes>0&&Number.isFinite(d.downloadedBytes)){
         const now=performance.now(),x=d.downloadedBytes;
         if(!row._sample||x<row._sample.x)row._sample={now,x};
         const delta=x-row._sample.x,dt=(now-row._sample.now)/1000;
         const seconds=dt>2&&delta>0?Math.ceil(dt*(d.totalBytes-x)/delta):0;
-        row.querySelector('b').textContent+=' · '+(x/1048576).toFixed(1)+' / '+(d.totalBytes/1048576).toFixed(1)+' MB'+(seconds>0?' · circa '+(seconds<60?seconds+' s':Math.ceil(seconds/60)+' min'):'');
+        row.querySelector('b').textContent+=' · '+(x/1048576).toFixed(1)+' / '+(d.totalBytes/1048576).toFixed(1)+' MB'+(seconds>0?' · '+tr('circa')+' '+(seconds<60?seconds+' s':Math.ceil(seconds/60)+' min'):'');
       }
       const [a,b]=row.querySelectorAll('a');safeLink(a,d?.sourceUrl);safeLink(b,d?.authorTermsUrl);
       if(d?.secondSourceUrl){
         let second=row.querySelector('.second-source');
-        if(!second){second=document.createElement('a');second.className='second-source';second.target='_blank';second.rel='noopener noreferrer';second.textContent='Seconda fonte';b.after(second)}
+        if(!second){second=document.createElement('a');second.className='second-source';second.target='_blank';second.rel='noopener noreferrer';b.after(second)}
+        second.textContent=tr('Seconda fonte');
         safeLink(second,d.secondSourceUrl)
       }
     }
     el('first-more').disabled=busy;
-    el('first-note').textContent=notice;
+    el('first-note').textContent=notice?tr(notice):'';
     el('first-note').hidden=!notice;
   }
   function remember(){try{localStorage.setItem('vf-first-setup-v3','1')}catch{}}
   el('more-profiles').ontoggle=async()=>{
     if(!el('more-profiles').open)return;
-    const label=el('specialist-status');label.textContent='Verifico gli specialisti…';
+    const label=el('specialist-status');label.textContent=tr('Verifico gli specialisti…');
     try{
      const r=await fetch('/api/track-models'),d=await r.json();
      const g=d.models?.find(x=>x.id==='bs-roformer-guitar');
-     label.textContent='Chitarra BS-RoFormer opzionale · '+(g?.available?'pronto':g?.installed?'verifica i requisiti':'installazione separata richiesta');
-    }catch{label.textContent='Specialisti non verificabili.'}
+     label.textContent=tr('Chitarra BS-RoFormer opzionale')+' · '+tr(g?.available?'pronto':g?.installed?'verifica i requisiti':'installazione separata richiesta');
+    }catch{label.textContent=tr('Specialisti non verificabili.')}
   };
   const setupLabels=[];
-  for(const node of dialog.querySelectorAll('h2,summary,.first-video span,small,button,strong,a,.first-content>p:first-of-type')){
+  for(const node of dialog.querySelectorAll('h2,summary,.first-video span,small,button,strong,a,.first-row span span,.first-content>p:first-of-type')){
+    if(node.matches('.first-row small'))continue; // paint() handles dynamic sizes.
     for(const part of node.childNodes){
       if(part.nodeType===3&&part.nodeValue.trim())setupLabels.push([part,part.nodeValue]);
     }
@@ -405,7 +473,7 @@ function initSetup(){
       part.nodeValue=text.replace(key,()=>window.vfT?.(key)??key);
     }
   }
-  window.vfI18nReady?.then(translateSetup);
+  new MutationObserver(()=>{translateSetup();paint()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   function show(){
     translateSetup();
     if(document.body.classList.contains('live-mode'))return;
@@ -422,8 +490,10 @@ function initSetup(){
   document.addEventListener('vf-lyrics-status',paint);
   document.dispatchEvent(new Event('vf-demand-changed'));
   let seen=false;try{seen=localStorage.getItem('vf-first-setup-v3')==='1'}catch{}
-  dismissed=true;render();paint();
-  if(!seen&&lastState)show();
+  dismissed=true;translateSetup();render();paint();
+  // Opening the library is a listening action. Setup stays available in Models.
+  if(!seen && lastState && !lastState.available && !lastState.localProfiles?.some(p=>p.available) &&
+     !document.querySelector('#songs-list .songs-row') && document.querySelector('#first-song:not([hidden])'))show();
 }
 
   async function mount() {
@@ -447,7 +517,6 @@ function initSetup(){
     }
     detail=box.querySelector('details'); start=box.querySelector('.vf-model-download'); later=box.querySelector('.vf-model-later');
     remove=document.createElement('button');remove.type='button';remove.className='button secondary';remove.hidden=true;
-    remove.textContent=tr('Rimuovi i pesi');
     remove.addEventListener('click', removeModel);
     later.before(remove);
     progress=box.querySelector('progress');statusNode=box.querySelector('.vf-model-status');source=box.querySelector('.vf-model-source');terms=box.querySelector('.vf-model-terms');

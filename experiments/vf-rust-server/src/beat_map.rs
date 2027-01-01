@@ -675,3 +675,80 @@ fn restores_exactly_the_mp3_frames_skipped_by_live_decoder() {
     assert_eq!(leading_bytes(&file,"1","44100").unwrap(),4608*2);
     fs::remove_file(file).unwrap();
 }
+
+
+// Keep at most 16 small outlines in RAM. The underlying mix and its
+// modification identity are checked again every time a song is opened.
+pub(super) fn waveform(shared: &Shared, id: &str) -> Option<Vec<f32>> {
+    use std::collections::VecDeque;
+    use std::sync::OnceLock;
+    type Cache = VecDeque<(PathBuf, Value, Vec<f32>)>;
+    static CACHE: OnceLock<Mutex<Cache>> = OnceLock::new();
+    static DECODER: Mutex<()> = Mutex::new(());
+    if !valid_song_id(id) { return None; }
+    let source = original(&shared.project, id).ok()?;
+    let cache = CACHE.get_or_init(|| Mutex::new(VecDeque::new()));
+    {
+        let entries = cache.lock().ok()?;
+        if let Some((_, _, peaks)) = entries.iter()
+            .find(|(path, key, _)| path == &source.path && key == &source.identity) {
+            return Some(peaks.clone());
+        }
+    }
+    let _job = DECODER.try_lock().ok()?;
+    let override_path = shared.inner.lock().ok()?.beat_decoder().map(Path::to_owned);
+    let ffmpeg = decoder(&shared.project, override_path.as_deref())?;
+    let peaks = decode_pcm(&ffmpeg, &source, "2", "8000", waveform_peaks).ok()?;
+    if original(&shared.project, id).ok()?.identity != source.identity { return None; }
+    let mut entries = cache.lock().ok()?;
+    if entries.len() == 16 {entries.pop_front();}
+    entries.push_back((source.path, source.identity, peaks.clone()));
+    Some(peaks)
+}
+
+fn waveform_peaks(mut pcm: impl Read) -> Result<Vec<f32>, &'static str> {
+    // At 8 kHz, each block covers 10 ms of stereo 16-bit samples. Preserve
+    // both channels rather than cancelling anti-phase audio in a mono sum.
+    let mut block = [0_u8; 320];
+    let mut envelope = Vec::new();
+    loop {
+        let mut size = 0;
+        while size < block.len() {
+            let count = pcm.read(&mut block[size..]).map_err(|_| "waveform-unavailable")?;
+            if count == 0 { break; }
+            size += count;
+        }
+        if size == 0 { break; }
+        if size % 4 != 0 || envelope.len() >= MAX_HOPS { return Err("unsupported-duration"); }
+        let peak = block[..size].chunks_exact(2)
+            .map(|pair| i16::from_le_bytes([pair[0],pair[1]]).unsigned_abs()).max().unwrap_or(0);
+        envelope.push(peak);
+    }
+    let count = envelope.len().min(1024);
+    let max = envelope.iter().copied().max().unwrap_or(0).max(1) as f32;
+    let peaks = (0..count).map(|i| {
+        let left = i * envelope.len() / count;
+        let right = (i + 1) * envelope.len() / count;
+        let level = *envelope[left..right].iter().max().unwrap_or(&0) as f32;
+        (level/max * 1000.0).round()/1000.0
+    }).collect();
+    Ok(peaks)
+}
+
+#[cfg(test)]
+mod waveform_tests {
+    #[test]
+    fn waveform_keeps_peaks_from_either_channel_and_the_end() {
+        let mut signal = vec![0_u8; 320*2070+4];
+        signal[2..4].copy_from_slice(&i16::MIN.to_le_bytes());
+        let end = signal.len();
+        signal[end-4..end-2].copy_from_slice(&16384_i16.to_le_bytes());
+        let peaks = super::waveform_peaks(signal.as_slice()).unwrap();
+        assert_eq!(peaks.len(), 1024);
+        assert_eq!(peaks[0], 1.0);
+        assert_eq!(peaks[1023], 0.5);
+        assert!(peaks[1..1023].iter().all(|v| *v == 0.0));
+        assert_eq!(super::waveform_peaks(&[0_u8; 4][..]).unwrap(), vec![0.0]);
+        assert!(super::waveform_peaks(&[0_u8; 3][..]).is_err());
+    }
+}

@@ -130,7 +130,7 @@ fn check_engine(root: &Path, model: BaseModel) -> Result<(), String> {
     Ok(())
 }
 
-pub const STUDIO_IDS: [&str;31] = ["studio-strings","studio-choir","studio-drums",
+pub const STUDIO_IDS: [&str;35] = ["studio-strings","studio-choir","studio-drums",
     "studio-guitar",
     "studio-piano",
     "studio-percussion",
@@ -158,7 +158,11 @@ pub const STUDIO_IDS: [&str;31] = ["studio-strings","studio-choir","studio-drums
     "studio-tambourine",
     "studio-timpani",
     "studio-electricguitar",
-    "studio-acousticguitar"];
+    "studio-acousticguitar",
+    "studio-harmonica",
+    "studio-organ",
+    "studio-accordion",
+    "studio-synth"];
 type Entry = (&'static str,u64,&'static str);
 fn studio_entries(id:&str) -> Result<&'static [Entry],String> {
     Ok(match id {
@@ -285,6 +289,22 @@ fn studio_entries(id:&str) -> Result<&'static [Entry],String> {
         "studio-acousticguitar" => &[
             (".tools/rust-separator/studio-acoustic-guitar.ckpt", 77624038, "fa386b2e7b1ea4f12b9b5c557444c0dc78648ef4ee299de2759d86457e182b3e"),
             (".tools/rust-separator/studio-acoustic-guitar.yaml", 952, "1328e67496be5dbe38fc9cf71592d273d7d52b442b782054bfa35fa4abe29da1"),
+        ],
+        "studio-harmonica" => &[
+            (".tools/rust-separator/studio-harmonica.ckpt", 77619808, "90f9e794573c6492695efb18c5bd8967f28f7a1832aa9d237a2ebe53ffd7347c"),
+            (".tools/rust-separator/studio-harmonica.yaml", 946, "662455ba5031345236b5dd90a454ced93a78990564aa9403032f5796a050b168"),
+        ],
+        "studio-organ" => &[
+            (".tools/rust-separator/studio-organ.ckpt", 77616988, "14c1c2a26fbd5061be85a31a170b6989ba296871895905ea6a1a048d200895ba"),
+            (".tools/rust-separator/studio-organ.yaml", 942, "81c40c8fd14dced490edd1f0b0324b7cc7b2b4938bcec9bdd08b268e44edc1c0"),
+        ],
+        "studio-accordion" => &[
+            (".tools/rust-separator/studio-accordion.ckpt", 77619808, "aafcbe186aaec0489d28e388d9d1d3c12660c5640a8494bdaf3cbfee60c08c78"),
+            (".tools/rust-separator/studio-accordion.yaml", 946, "75c4c5734f5517adb0cff6ad6e21b902c3e7a6659abf640ef9a3cf90f905ecb6"),
+        ],
+        "studio-synth" => &[
+            (".tools/rust-separator/studio-synth.ckpt", 77616988, "04749df7e2fab770a0d26bf9aa4850c1a6cd89547fc8bfe9c9d223602c0afb82"),
+            (".tools/rust-separator/studio-synth.yaml", 942, "fd19df875eb09d7c452d62d862fb77e54eb3c811f3585333a0f19906f1959be3"),
         ],
         _ => return Err("Specialista non valido".into())
     })

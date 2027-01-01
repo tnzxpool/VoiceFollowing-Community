@@ -18,7 +18,7 @@ cp "$bins/stembatch-rs" "$engines/stems-rs" "$p/StemBatch/.tools/"
 for name in stem-specialist stem-lyrics;do
  if [[ -f "$engines/$name" ]];then cp "$engines/$name" "$p/StemBatch/.tools/";fi
 done
-for name in index.html vf-mic-worklet.js styles.css theme-yellow.css songs.css credits.css model-download.css i18n.js text-language.js beat-detector.js model-download.js breakout.js vendor/i18next.min.js vf-wav-range.mjs vf-mp3-source.mjs vf-live-stretch.mjs vf-live-pcm-client.mjs vf-experimental-active-player.mjs vf-active-block-mixer.mjs SignalsmithStretch-patched.mjs favicon.svg;do
+for name in index.html vf-mic-worklet.js styles.css theme-yellow.css songs.css credits.css studio-ux.css setlist-ux.css tracks-ux.css live-ux.css studio-ux.js model-download.css i18n.js text-language.js beat-detector.js model-download.js breakout.js vendor/i18next.min.js vf-wav-range.mjs vf-mp3-source.mjs vf-live-stretch.mjs vf-live-pcm-client.mjs vf-experimental-active-player.mjs vf-active-block-mixer.mjs SignalsmithStretch-patched.mjs favicon.svg;do
  cp "prototypes/vf-portable/$name" "$p/ui/$name"
 done
 cp prototypes/vf-portable/{SignalsmithStretch.LICENSE.txt,vendor/i18next.LICENSE,LICENZA-UTENTE.txt} rust-port/{LICENSE,THIRD_PARTY.md,DEPENDENCY_LICENSES.md} "$dest/Licenze/"

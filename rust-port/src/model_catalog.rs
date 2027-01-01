@@ -21,7 +21,7 @@ pub struct Source {
     pub assets: &'static [Asset],
 }
 
-pub const SEPARATORS:[Source;33] = [
+pub const SEPARATORS:[Source;37] = [
     Source {
         id: "cpu5",
         page: "https://huggingface.co/lumabeat/mvsep-mega53-guitar",
@@ -292,6 +292,38 @@ pub const SEPARATORS:[Source;33] = [
         bytes: 77624990, assets: &[
             Asset::Https("https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/resolve/0677941f9cdfd891a6bc3336229244e197035327/v1/bs_mega_53stem_acoustic-guitar_mvsep.ckpt"),
             Asset::Recipe(include_bytes!("model_recipes/studio-acoustic-guitar.yaml")),
+        ],
+    },
+    Source {
+        id: "studio-harmonica", page: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/tree/0677941f9cdfd891a6bc3336229244e197035327/v1",
+        second_page: None, terms: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/blob/0677941f9cdfd891a6bc3336229244e197035327/README.md",
+        bytes: 77620754, assets: &[
+            Asset::Https("https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/resolve/0677941f9cdfd891a6bc3336229244e197035327/v1/bs_mega_53stem_harmonica_mvsep.ckpt"),
+            Asset::Recipe(include_bytes!("model_recipes/studio-harmonica.yaml")),
+        ],
+    },
+    Source {
+        id: "studio-organ", page: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/tree/0677941f9cdfd891a6bc3336229244e197035327/v1",
+        second_page: None, terms: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/blob/0677941f9cdfd891a6bc3336229244e197035327/README.md",
+        bytes: 77617930, assets: &[
+            Asset::Https("https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/resolve/0677941f9cdfd891a6bc3336229244e197035327/v1/bs_mega_53stem_organ_mvsep.ckpt"),
+            Asset::Recipe(include_bytes!("model_recipes/studio-organ.yaml")),
+        ],
+    },
+    Source {
+        id: "studio-accordion", page: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/tree/0677941f9cdfd891a6bc3336229244e197035327/v1",
+        second_page: None, terms: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/blob/0677941f9cdfd891a6bc3336229244e197035327/README.md",
+        bytes: 77620754, assets: &[
+            Asset::Https("https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/resolve/0677941f9cdfd891a6bc3336229244e197035327/v1/bs_mega_53stem_accordion_mvsep.ckpt"),
+            Asset::Recipe(include_bytes!("model_recipes/studio-accordion.yaml")),
+        ],
+    },
+    Source {
+        id: "studio-synth", page: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/tree/0677941f9cdfd891a6bc3336229244e197035327/v1",
+        second_page: None, terms: "https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/blob/0677941f9cdfd891a6bc3336229244e197035327/README.md",
+        bytes: 77617930, assets: &[
+            Asset::Https("https://huggingface.co/noblebarkrr/BS-Roformer-MVSep-Mega-53-stems/resolve/0677941f9cdfd891a6bc3336229244e197035327/v1/bs_mega_53stem_synth_mvsep.ckpt"),
+            Asset::Recipe(include_bytes!("model_recipes/studio-synth.yaml")),
         ],
     },
 ];

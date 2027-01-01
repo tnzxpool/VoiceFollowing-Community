@@ -89,6 +89,10 @@ pub(super) fn model(value: &Value) -> Result<Profile, String> {
         Some("studio-woodwind")=>Ok(Profile::Extra("studio-woodwind",&["woodwind"])),
         Some("studio-brass")=>Ok(Profile::Extra("studio-brass",&["brass"])),
         Some("studio-violin")=>Ok(Profile::Extra("studio-violin",&["violin"])),
+        Some("studio-harmonica")=>Ok(Profile::Extra("studio-harmonica",&["harmonica"])),
+        Some("studio-organ")=>Ok(Profile::Extra("studio-organ",&["organ"])),
+        Some("studio-accordion")=>Ok(Profile::Extra("studio-accordion",&["accordion"])),
+        Some("studio-synth")=>Ok(Profile::Extra("studio-synth",&["synth"])),
         Some("studio-viola")=>Ok(Profile::Extra("studio-viola",&["viola"])),
         Some("studio-cello")=>Ok(Profile::Extra("studio-cello",&["cello"])),
         Some("studio-doublebass")=>Ok(Profile::Extra("studio-doublebass",&["doublebass"])),
@@ -123,11 +127,69 @@ fn job_path(root: &Path, id: &str) -> PathBuf {
     root.join(".runtime/recalculation-jobs").join(id).join("job.json")
 }
 
+// Offline audition from the full mix. Only an existing local receipt can
+// describe this pass. It must not be accepted as a network inference request.
+const BASS_CONTINUITY: &str = "bass-continuity-v1";
+const GUITAR_BLEND: &str = "guitar-consensus-v1";
+const GUITAR_STRUM: &str = "guitar-strum-v1";
+const GUITAR_PICK: &str = "guitar-eighths-v1";
+fn local_trial(id: &str) -> Option<(Profile, &'static str, &'static str, &'static str)> {
+    match id {
+        BASS_CONTINUITY => Some((Profile::Extra(BASS_CONTINUITY,&["bass"]), "bass", "referenceBassSha256", "scnet_int8")),
+        GUITAR_BLEND => Some((Profile::Extra(GUITAR_BLEND,&["guitar"]), "guitar", "referenceGuitarSha256", "scnet-guitar")),
+        GUITAR_STRUM => Some((Profile::Extra(GUITAR_STRUM,&["guitar"]), "guitar", "referenceGuitarSha256", "scnet-guitar")),
+        GUITAR_PICK => Some((Profile::Extra(GUITAR_PICK,&["guitar"]), "guitar", "referenceGuitarSha256", "scnet-guitar")),
+        _ => None
+    }
+}
+fn stored_profile(record: &Value) -> Result<Profile,String> {
+    let Some((profile,role,key,guide))=local_trial(record["modelId"].as_str().unwrap_or_default())
+        else { return model(&record["modelId"]); };
+    let candidates=record["candidates"].as_array().ok_or("Anteprima assente")?;
+    if !record["sourceRole"].is_null() || !record["targetRole"].is_null()
+        || record["sourceFormat"]!="wav" || valid_sha(&record["sourceSha256"]).is_none()
+        || valid_sha(&record[key]).is_none() || record["guide"]!=guide
+        || candidates.len()!=1 || candidates[0]["id"]!=role
+        || valid_sha(&candidates[0]["sha256"]).is_none() {
+        return Err("Anteprima locale non valida".into());
+    }
+    Ok(profile)
+}
+
+// Only reuse a pass while both input and candidate still match.
+fn existing_pass(root: &Path, song: &str, role: &str, source: &Path) -> Option<Value> {
+    verified_pass(root,song,role,role,"cpu6",source)
+}
+pub(super) fn verified_pass(root:&Path,song:&str,from:&str,role:&str,model_id:&str,source:&Path)->Option<Value> {
+    let mut digest = None;
+    for job in song_jobs(root,song).ok()? {
+        if job["status"]!="ready" || job["modelId"]!=model_id || job["sourceRole"]!=from
+            || job["targetRole"]!=role || !job["error"].is_null()
+            || !job["additions"].as_array().is_some_and(Vec::is_empty) { continue; }
+        let Some(id)=job["id"].as_str() else {continue};
+        let Some(files)=job["candidates"].as_array() else {continue};
+        let profile=stored_profile(&job).ok()?;
+        if files.len()!=profile.roles().len() || !profile.roles().contains(&role) {continue;}
+        if digest.is_none(){digest=Some(specialist_commit::file_hash(root,source).ok()?);}
+        if valid_sha(&job["sourceSha256"])!=digest.as_deref(){continue;}
+        if profile.roles().iter().all(|&part|files.iter().any(|f|{
+            if f["id"]!=part {return false;}
+            let Some(expected)=valid_sha(&f["sha256"]) else{return false};
+            candidate_path(root,id,f).ok().and_then(|path|specialist_commit::file_hash(root,&path).ok()).as_deref()==Some(expected)
+        })) {
+            let mut answer=show(&job,None);
+            answer["reused"]=json!(true);
+            return Some(answer);
+        }
+    }
+    None
+}
+
 fn load(root: &Path, id: &str) -> Result<Value, String> {
     if !specialist_commit::id_is_valid(id) { return Err("Lavoro non trovato".into()); }
     let data = specialist_commit::read_json(root, &job_path(root, id), METADATA_LIMIT)?;
     if data["schema"] != SCHEMA || data["id"] != id
-        || !data["songId"].as_str().is_some_and(super::valid_song_id) || model(&data["modelId"]).is_err()
+        || !data["songId"].as_str().is_some_and(super::valid_song_id) || stored_profile(&data).is_err()
         || !matches!(data["status"].as_str(), Some("queued" | "running" | "ready" | "failed" |
             "cancelled" | "discarded" | "accepting" | "accepted")) {
         return Err("Metadati del ricalcolo non validi".into());
@@ -151,8 +213,9 @@ fn show(job: &Value, active: Option<&Running>) -> Value {
             let role = item["id"].as_str()?;
             if job["addedRoles"].as_array().is_some_and(|a|a.iter().any(|r|r==role)){return None;}
             if job["targetRole"].as_str().is_some_and(|target| target != role) { return None; }
-            model(&job["modelId"]).ok()?.roles().contains(&role).then(|| json!({
-                "id":role,"label":track_label(role),"url":format!("/api/track-recalculations/{id}/audio/{role}")
+            stored_profile(job).ok()?.roles().contains(&role).then(|| json!({
+                "id":role,"label":track_label(role),"contentSha256":valid_sha(&item["sha256"]),
+                "url":format!("/api/track-recalculations/{id}/audio/{role}")
             }))
         }).collect()
     } else { Vec::new() };
@@ -177,6 +240,10 @@ fn track_label(role: &str) -> &str {
         "woodwind"=>"Legni",
         "brass"=>"Ottoni",
         "violin"=>"Violino",
+        "harmonica"=>"Armonica",
+        "organ"=>"Organo",
+        "accordion"=>"Fisarmonica",
+        "synth"=>"Sintetizzatore",
         "viola"=>"Viola",
         "cello"=>"Violoncello",
         "doublebass"=>"Contrabbasso",
@@ -274,8 +341,12 @@ fn safe_owned_path(root: &Path, path: &Path) -> Result<PathBuf, String> {
 
 fn mp3(path: &Path) -> Result<File, String> {
     if !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("mp3")) {
-        return Err("Serve un mix originale MP3".into());
+        return Err("Risultato MP3 non valido".into());
     }
+    open_audio(path)
+}
+
+fn open_audio(path: &Path) -> Result<File, String> {
     #[cfg(unix)]
     let file=OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW|libc::O_NONBLOCK).open(path).map_err(fail)?;
     #[cfg(windows)]
@@ -284,7 +355,7 @@ fn mp3(path: &Path) -> Result<File, String> {
     let metadata = file.metadata().map_err(fail)?;
     if !metadata.is_file() || unsafe_entry(&metadata)
         || !(1..=MAX_SOURCE_BYTES).contains(&metadata.len()) {
-        return Err("File MP3 non valido o troppo grande".into());
+        return Err("File audio non valido o troppo grande".into());
     }
     Ok(file)
 }
@@ -310,6 +381,29 @@ fn candidate_path(root: &Path, id: &str, item: &Value) -> Result<PathBuf, String
     Ok(path)
 }
 
+// Keep the existing per-ID path and metadata checks. A trial is a reference to
+// its original job, never another copy of its input or separated tracks.
+fn song_jobs<'a>(root: &'a Path, song: &'a str) -> Result<impl Iterator<Item = Value> + 'a, String> {
+    let path = root.join(".runtime/recalculation-jobs");
+    let entries = if path.try_exists().map_err(fail)? {
+        Some(fs::read_dir(safe_owned_path(root, &path)?).map_err(fail)?)
+    } else { None };
+    Ok(entries.into_iter().flatten().filter_map(Result::ok)
+        .filter_map(move |entry| load(root, entry.file_name().to_str()?).ok())
+        .filter(move |job| job["songId"] == song))
+}
+
+fn check_submission(root: &Path, song: &str, options: &Value, active: Option<&Running>) -> Result<(), String> {
+    // The single runner also covers queued/running jobs older than the latest
+    // receipt. With no runner those records are interrupted, as in show().
+    if active.is_some() { return Err("Attendi il ricalcolo già in corso".into()); }
+    let keep = options["keepTrials"].as_bool() == Some(true);
+    if song_jobs(root, song)?.any(|job| job["status"] == "accepting" || (!keep && job["status"] == "ready")) {
+        return Err("Concludi il ricalcolo già aperto per questo brano".into());
+    }
+    Ok(())
+}
+
 impl Service {
     pub(super) fn attach(&self,shared:&Arc<super::Shared>){
         let _=self.owner.set(Arc::downgrade(shared));
@@ -324,23 +418,28 @@ impl Service {
         load(root, id).ok().map(|job| show_with_progress(root, &job, active.as_ref()))
     }
 
-    pub(super) fn latest(&self, root: &Path, song: &str) -> Option<Value> {
-        let directory = root.join(".runtime/recalculation-jobs");
-        let directory = safe_owned_path(root, &directory).ok()?;
-        let active = self.active.lock().ok()?;
-        fs::read_dir(directory).ok()?.filter_map(Result::ok)
-            .filter_map(|entry| load(root, entry.file_name().to_str()?).ok())
-            .filter(|value| value["songId"] == song)
-            .max_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()))
-            .map(|job| show_with_progress(root, &job, active.as_ref()))
+    pub(super) fn trials(&self, root: &Path, song: &str) -> Result<Value, String> {
+        let active = self.active.lock().map_err(fail)?;
+        let mut latest: Option<Value> = None;
+        let mut trials = Vec::new();
+        for job in song_jobs(root, song)? {
+            if job["status"] == "ready" {
+                trials.push(show_with_progress(root, &job, active.as_ref()));
+            }
+            if latest.as_ref().is_none_or(|last| job["id"].as_str() > last["id"].as_str()) {
+                latest = Some(job);
+            }
+        }
+        trials.sort_unstable_by(|a, b| b["id"].as_str().cmp(&a["id"].as_str()));
+        let job = latest.map(|value| show_with_progress(root, &value, active.as_ref()));
+        Ok(json!({"job":job, "trials":trials, "keepTrials":true}))
     }
 
     pub(super) fn submit(&self, root: &Path, stem_root: &Path, runner: &Path,
         song: &str, model: Profile, options: &Value) -> Result<Value, String> {
-        if self.latest(root, song).is_some_and(|job| matches!(job["status"].as_str(),
-            Some("queued" | "running" | "ready" | "accepting"))) {
-            return Err("Concludi il ricalcolo già aperto per questo brano".into());
-        }
+        // Keep the reservation through publication of the queued job.
+        let mut active = self.active.lock().map_err(fail)?;
+        check_submission(root, song, options, active.as_ref())?;
         let input = vf_domain_rs::resolve_song(root, stem_root, song).map_err(fail)?
             .ok_or("Brano originale non disponibile")?;
         let (source_role, target_role) = vf_core::studio::filter(options,model.id())?;
@@ -348,10 +447,27 @@ impl Service {
             &input.tracks.iter().find(|(id,_)|id==role).ok_or("Traccia di partenza non trovata")?.1
         } else { &input.audio };
         let source_path = safe_owned_path(root, path)?;
-        let file = mp3(&source_path)?;
+        if model.id()=="cpu6" && options["keepTrials"]==true && source_role==target_role {
+            if let Some(answer)=source_role.and_then(|role|existing_pass(root,song,role,&source_path)) {
+                return Ok(answer);
+            }
+        }
+        if options["keepTrials"]==true && options["autoAdd"]!=true && model.studio() {
+            if let (Some(from),Some(to))=(source_role,target_role) {
+                if let Some(answer)=verified_pass(root,song,from,to,model.id(),&source_path) {
+                    return Ok(answer);
+                }
+            }
+        }
+        let is_wav = source_path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("wav"));
+        let file = if is_wav { open_audio(&source_path)? } else { mp3(&source_path)? };
+        let wav_frames = if is_wav { Some(recalculation_commit::source_frames(&source_path, &file)?) } else { None };
         if model.studio(){
-            let (frames,rate,_) = vf_original_import::probe_mp3_info(&file)?;
-            if rate!=44100 || frames==0 || frames>44100*7200 {
+            let frames = match wav_frames {
+                Some(frames) => frames,
+                None => recalculation_commit::source_frames(&source_path, &file)?,
+            };
+            if frames>44100*7200 {
                 return Err("Lo specialista richiede una traccia a 44,1 kHz entro due ore.".into());
             }
             // Reserve room for decoded stereo input, output, residual and scratch buffers.
@@ -361,9 +477,13 @@ impl Service {
             super::require_import_space(root, file.metadata().map_err(fail)?.len()+frames*5)
                 .map_err(|_|"Spazio insufficiente per anteprima e sincronizzazione.".to_string())?;
         }
+        if let Some(frames) = wav_frames.filter(|_| !model.studio()) {
+            // Reserve the input copy, optional float32 stereo scratch and 320 kbps results.
+            let scratch = if matches!(model, Profile::ScnetInt8) { 4*8 } else { 0 };
+            super::require_import_space(root, file.metadata().map_err(fail)?.len()+frames*(model.roles().len() as u64+2+scratch))
+                .map_err(|_|"Spazio insufficiente per il ricalcolo WAV.".to_string())?;
+        }
         let source = Source {file, path:source_path};
-        let mut active = self.active.lock().map_err(fail)?;
-        if active.is_some() { return Err("Attendi il ricalcolo già in corso".into()); }
         let id = specialist_service::id();
         let directory = specialist_commit::directory(root, &[".runtime", "recalculation-jobs"])?;
         fs::create_dir(directory.join(&id)).map_err(fail)?;
@@ -373,7 +493,7 @@ impl Service {
             options["autoAdd"]==true && target_role.is_none_or(|t|t==*role) &&
             !input.tracks.iter().any(|(r,_)|r==role)).collect();
         let mut record = json!({"schema":SCHEMA,"id":id,"songId":song,"modelId":model.id(),
-            "additions":additions,
+            "additions":additions,"sourceFormat":if is_wav { "wav" } else { "mp3" },
             "sourceRole":source_role,"targetRole":target_role,"status":"queued","error":null,"candidates":[]});
         save(root, &id, &record)?;
         let request = Request {root:root.to_owned(), stem_root:stem_root.to_owned(), runner:runner.to_owned(),
@@ -500,14 +620,14 @@ impl Service {
     pub(super) fn candidate(&self, root: &Path, id: &str, role: &str) -> Option<PathBuf> {
         let job = load(root, id).ok()?;
         if !matches!(job["status"].as_str(), Some("ready" | "accepting"))
-            || !model(&job["modelId"]).ok()?.roles().contains(&role) { return None; }
+            || !stored_profile(&job).ok()?.roles().contains(&role) { return None; }
         let item = job["candidates"].as_array()?.iter().find(|item| item["id"] == role)?;
         candidate_path(root, id, item).ok()
     }
 
     pub(super) fn accept(&self, root: &Path, lock: &ProgrammaLock, id: &str, roles: &Value) -> Result<Value, String> {
         let mut job = load(root, id)?;
-        let profile = model(&job["modelId"])?;
+        let profile = stored_profile(&job)?;
         let selection = selected_roles(roles, profile)?;
         let (_, target) = vf_core::studio::filter(&job, profile.id())?;
         if target.is_some_and(|role|selection.len()!=1 || selection[0]!=role) {
@@ -539,6 +659,14 @@ impl Service {
         if candidates.len() != profile.roles().len() { return Err("Risultati incompleti".into()); }
         let song = job["songId"].as_str().ok_or("Brano non trovato")?.to_owned();
         let digest = valid_sha(&job["sourceSha256"]).ok_or("Identità del mix originale assente")?.to_owned();
+        if let Some((_,role,key,_))=local_trial(profile.id()).filter(|_|job["status"]=="ready") {
+            let input=vf_domain_rs::resolve_song(root,&root.join("StemBatch"),&song).map_err(fail)?
+                .ok_or("Brano non disponibile")?;
+            let reference=input.tracks.iter().find(|(r,_)|r==role).ok_or("Traccia assente")?;
+            if job[key]!=specialist_commit::file_hash(root,&reference.1)? {
+                return Err("La traccia è cambiata dopo la prova. Conserva la versione attuale.".into());
+            }
+        }
         job["status"] = json!("accepting");
         job["selectedRoles"] = json!(selection);
         save(root, id, &job)?;
@@ -657,9 +785,11 @@ fn cleanup_provisional(root: &Path, id: &str, record: &mut Value) {
     // unregistered job input and receipt-listed previews are eligible.
     if !matches!(record["status"].as_str(), Some("accepted" | "discarded" | "cancelled")) { return; }
     if record["cleanup"]["pending"].as_array().is_some_and(|paths| paths.is_empty()) { return; }
-    let Ok(profile) = model(&record["modelId"]) else { return; };
+    let Ok(profile) = stored_profile(record) else { return; };
     let stem_root = root.join("StemBatch");
-    let input = collection(&stem_root, id).join("sources/source.mp3");
+    let input = collection(&stem_root, id).join(if record["sourceFormat"] == "wav" {
+        "sources/source.wav"
+    } else { "sources/source.mp3" });
     let mut remaining = Vec::new();
     let mut cleaned = 0;
     if let Some(digest) = valid_sha(&record["sourceSha256"]) {
@@ -726,11 +856,10 @@ fn run_job(mut request: Request, cancelled: &AtomicBool) -> Result<(String, Vec<
     let _owned_handle = hold_programma_directory(&owned)?;
     let sources = specialist_commit::directory(stem_root, &["collections", &runner_id, "sources"])?;
     let _sources_handle = hold_programma_directory(&sources)?;
-    let input = sources.join("source.mp3");
-    let (source_frames, sample_rate, channel_count) = vf_original_import::probe_mp3_info(&source.file)?;
-    if source_frames == 0 || sample_rate != 44_100 || !(1..=2).contains(&channel_count) {
-        return Err("Serve un mix originale MP3 a 44,1 kHz".into());
-    }
+    let input = if source.path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("wav")) {
+        sources.join("source.wav")
+    } else { sources.join("source.mp3") };
+    let source_frames = recalculation_commit::source_frames(&source.path, &source.file)?;
     source.file.seek(SeekFrom::Start(0)).map_err(fail)?;
     let digest = copy_source(&mut source.file, &input, cancelled)?;
     let result = run_snapshot(&request, &input, &digest, source_frames, cancelled);
@@ -749,6 +878,11 @@ fn run_job(mut request: Request, cancelled: &AtomicBool) -> Result<(String, Vec<
             return Err(format!("{error}; copia temporanea trattenuta nella cartella del lavoro"));
         }
     }
+    // Job manifest retains the source fingerprint. Audition and acceptance use the
+    // validated library source. Do not retain a second full WAV for a studio take.
+    if result.is_ok() && request.model.studio() {
+        let _ = remove_provisional_file(&request.root, &input, &digest);
+    }
     result.map(|tracks| (digest, tracks))
 }
 
@@ -765,8 +899,26 @@ fn run_snapshot(request: &Request, input: &Path, digest: &str, source_frames: u6
     let out = File::create(work.join("stdout.log")).map_err(fail)?;
     let err = File::create(work.join("stderr.log")).map_err(fail)?;
     check_cancel(cancelled)?;
+    // Optional accelerated local backend. All paths are server-side, never request fields.
+    let fast = if model.id()=="studio-violin" && stem_root.join(".tools/vf-violin.py").is_file() {
+        std::env::var_os("VF_AUDIO_LIB").zip(std::env::var_os("VF_SCAN_PYTHON"))
+    } else { None };
     let mut command=Command::new(runner);
-    if model.studio(){
+    let _hold_output;
+    let _hold_script;
+    if let Some((lib,python))=fast {
+        let local=stem_root.join(".tools");
+        let script=local.join("vf-violin.py");
+        _hold_script=specialist_commit::open(root,&script)?;
+        let folder=specialist_commit::directory(stem_root,&["collections",&runner_id,"separated-mp3"])?;
+        _hold_output=hold_programma_directory(&folder)?;
+        let checkpoint=safe_owned_path(root,&local.join("rust-separator/studio-violin.ckpt"))?;
+        let config=safe_owned_path(root,&local.join("rust-separator/studio-violin.yaml"))?;
+        command=Command::new(python);
+        command.arg("-B").arg(script).arg(input).arg(folder.join("violin.mp3"))
+            .arg(source_frames.to_string()).arg(checkpoint).arg(config).arg(lib)
+            .env_remove("PYTHONPATH").env("VF_STUDIO_PROGRESS","1");
+    } else if model.studio(){
         // Leave capacity for the UI and transport on small Windows machines.
         let workers=std::thread::available_parallelism().map_or(1,|n|n.get().saturating_sub(1).clamp(1,6));
         command.env("RAYON_NUM_THREADS",workers.to_string()).env("VF_STUDIO_PROGRESS","1");
@@ -862,6 +1014,185 @@ fn validate_run(root: &Path, stem_root: &Path, id: &str, model: Profile, digest:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trials_bass_continuity_is_local_and_single_role() {
+        let hash="a".repeat(64);
+        let mut item=json!({"modelId":BASS_CONTINUITY,"sourceFormat":"wav","sourceSha256":hash,
+            "guide":"scnet_int8","referenceBassSha256":hash,"candidates":[{"sha256":hash,"id":"bass"}]});
+        assert!(model(&item["modelId"]).is_err());
+        let profile=stored_profile(&item).unwrap();
+        assert_eq!(profile.roles(),&["bass"]);
+        assert!(selected_roles(&json!(["drums"]),profile).is_err());
+        assert_eq!(vf_core::studio::filter(&item,profile.id()).unwrap(),(None,None));
+        item["candidates"][0]["id"]=json!("drums");
+        assert!(stored_profile(&item).is_err());
+        item["candidates"][0]["id"]=json!("bass");
+        item["referenceBassSha256"]=Value::Null;
+        assert!(stored_profile(&item).is_err());
+    }
+
+    #[test]
+    fn guitar_auditions_stay_on_the_guitar_lane() {
+        let hash="c".repeat(64);
+        for id in [GUITAR_BLEND,GUITAR_STRUM,GUITAR_PICK] {
+            let mut item=json!({"modelId":id,"sourceFormat":"wav","sourceSha256":hash,
+                "guide":"scnet-guitar","referenceGuitarSha256":hash,"candidates":[{"sha256":hash,"id":"guitar"}]});
+            assert!(model(&item["modelId"]).is_err());
+            assert_eq!(stored_profile(&item).unwrap().roles(),&["guitar"]);
+            item["candidates"][0]["id"]=json!("bass");
+            assert!(stored_profile(&item).is_err());
+        }
+    }
+
+    #[test]
+    fn reuse_checks_the_actual_audio_before_skipping_a_job() {
+        let root=trial_root();
+        let id=specialist_service::id();
+        let song="0123456789abcdef";
+        let folder=collection(&root.join("StemBatch"),&id).join("separated-mp3");
+        fs::create_dir_all(&folder).unwrap();
+        let source=folder.join("audio.mp3");
+        fs::write(&source,b"input").unwrap();
+        let mut files=vec![];
+        for role in model(&json!("cpu6")).unwrap().roles(){
+            let path=folder.join(format!("{role}.mp3"));
+            fs::write(&path,role.as_bytes()).unwrap();
+            files.push(json!({"id":role,"file":path.strip_prefix(&root).unwrap().to_string_lossy(),
+                "sha256":specialist_commit::file_hash(&root,&path).unwrap()}));
+        }
+        fs::create_dir_all(job_path(&root,&id).parent().unwrap()).unwrap();
+        let record=json!({"schema":SCHEMA,"id":id,"songId":song,"modelId":"cpu6","status":"ready",
+            "sourceRole":"bass","targetRole":"bass","additions":[],"candidates":files,
+            "sourceSha256":specialist_commit::file_hash(&root,&source).unwrap()});
+        save(&root,&id,&record).unwrap();
+        assert_eq!(existing_pass(&root,song,"bass",&source).unwrap()["reused"],true);
+        assert!(existing_pass(&root,song,"guitar",&source).is_none());
+        fs::write(&source,b"different source").unwrap();
+        assert!(existing_pass(&root,song,"bass",&source).is_none());
+        fs::write(&source,b"input").unwrap();
+        fs::write(folder.join("bass.mp3"),b"replaced").unwrap();
+        assert!(existing_pass(&root,song,"bass",&source).is_none());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn missing_or_changed_violin_never_reuses_a_take() {
+        let root=trial_root();
+        let id=specialist_service::id();
+        let song="0123456789abcdef";
+        let folder=collection(&root.join("StemBatch"),&id).join("separated-mp3");
+        fs::create_dir_all(&folder).unwrap();
+        let source=folder.join("other.wav");
+        let preview=folder.join("violin.mp3");
+        fs::write(&source,b"other").unwrap();
+        fs::write(&preview,b"violin").unwrap();
+        fs::create_dir_all(job_path(&root,&id).parent().unwrap()).unwrap();
+        let record=json!({"schema":SCHEMA,"id":id,"songId":song,"modelId":"studio-violin","status":"ready",
+            "sourceRole":"other","targetRole":"violin","additions":[],
+            "candidates":[{"id":"violin","file":preview.strip_prefix(&root).unwrap().to_string_lossy(),
+            "sha256":specialist_commit::file_hash(&root,&preview).unwrap()}],
+            "sourceSha256":specialist_commit::file_hash(&root,&source).unwrap()});
+        save(&root,&id,&record).unwrap();
+        let lookup=||verified_pass(&root,song,"other","violin","studio-violin",&source);
+        assert!(lookup().is_some());
+        assert!(verified_pass(&root,song,"strings","violin","studio-violin",&source).is_none());
+        fs::write(&source,b"new").unwrap();
+        assert!(lookup().is_none());
+        fs::write(&source,b"other").unwrap();
+        fs::write(&preview,b"replaced").unwrap();
+        assert!(lookup().is_none());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    fn trial_root() -> PathBuf {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join(".runtime/tests")
+            .join(format!("recalc-trials-{}", specialist_service::id()));
+        fs::create_dir_all(&root).unwrap();
+        root.canonicalize().unwrap()
+    }
+
+    fn trial_record(root: &Path, song: &str, number: u64, status: &str) -> String {
+        let id = format!("{number:032x}");
+        fs::create_dir_all(job_path(root, &id).parent().unwrap()).unwrap();
+        let data = json!({"schema":SCHEMA,"id":id,"songId":song,"modelId":"scnet_int8",
+            "status":status,"targetRole":"bass","candidates":[{"id":"bass","file":"private"},{"id":"drums"}]});
+        save(root, &id, &data).unwrap();
+        id
+    }
+
+    #[test]
+    fn trials_isolate_songs_and_show_ready_once_newest_first() {
+        let root = trial_root();
+        let song = "0123456789abcdef";
+        let service = Service::default();
+        assert_eq!(service.trials(&root, song).unwrap(), json!({"job":null,"trials":[],"keepTrials":true}));
+        let earlier = trial_record(&root, song, 1, "ready");
+        trial_record(&root, song, 2, "accepted");
+        let later = trial_record(&root, song, 3, "ready");
+        trial_record(&root, "fedcba9876543210", 5, "ready");
+        let snapshot = service.trials(&root, song).unwrap();
+        assert_eq!(snapshot["job"], snapshot["trials"][0]);
+        assert_eq!(snapshot["trials"], json!([service.get(&root, &later),service.get(&root, &earlier)]));
+        assert_eq!(snapshot["trials"][0]["candidates"].as_array().unwrap().len(), 1);
+        assert!(snapshot["trials"][0]["candidates"][0].get("file").is_none());
+        let newest = trial_record(&root, song, 4, "discarded");
+        let after = Service::default().trials(&root, song).unwrap();
+        assert_eq!(after["job"]["id"], newest);
+        assert_eq!(after["trials"], snapshot["trials"]);
+    }
+
+    #[test]
+    fn trials_require_explicit_opt_in_and_never_bypass_accepting_or_active_jobs() {
+        let root = trial_root();
+        let song = "0123456789abcdef";
+        let other = "fedcba9876543210";
+        let allow = json!({"keepTrials":true});
+        trial_record(&root, song, 1, "ready");
+        trial_record(&root, song, 5, "failed");
+        for options in [json!({}), json!({"keepTrials":false}), json!({"keepTrials":"true"}), json!({"keepTrials":1})] {
+            assert!(check_submission(&root, song, &options, None).is_err());
+        }
+        trial_record(&root, other, 6, "accepting");
+        assert!(check_submission(&root, song, &allow, None).is_ok());
+        let running = Running { id:trial_record(&root, song, 2, "running"),
+            started:std::time::Instant::now(), cancelled:Arc::new(AtomicBool::new(false)) };
+        assert!(check_submission(&root, song, &allow, Some(&running)).is_err());
+        assert!(check_submission(&root, song, &allow, None).is_ok());
+        trial_record(&root, song, 3, "accepting");
+        assert!(check_submission(&root, song, &allow, None).is_err());
+    }
+
+    /// Optional integration proof against an isolated, pre-provisioned SCNet
+    /// runner. Requires a one-second PCM16 stereo silence file, no live data.
+    #[test]
+    #[ignore = "requires an offline SCNet fixture at VF_RECALC_TEST_ROOT"]
+    fn wav_snapshot_through_offline_scnet() {
+        let root = PathBuf::from(std::env::var_os("VF_RECALC_TEST_ROOT").unwrap()).canonicalize().unwrap();
+        assert_eq!(fs::read(root.join(".synthetic-only")).unwrap(), b"offline WAV test");
+        assert!(!root.join("data/catalog.json").exists());
+        let stem_root = root.join("StemBatch");
+        let runner = stem_root.join(".tools").join(format!("stembatch-rs{}",std::env::consts::EXE_SUFFIX));
+        let path = root.join("silence.wav");
+        let expected = specialist_commit::file_hash(&root,&path).unwrap();
+        let file = open_audio(&path).unwrap();
+        let id = specialist_service::id();
+        let directory = root.join(".runtime/recalculation-jobs").join(&id);
+        fs::create_dir_all(&directory).unwrap();
+        let request = Request { root:root.clone(),stem_root:stem_root.clone(),runner,
+            model:Profile::ScnetInt8,id:id.clone(),source:Source{path:path.clone(),file} };
+        let (digest,candidates) = run_job(request,&AtomicBool::new(false)).unwrap();
+        assert_eq!(expected,digest);
+        assert_eq!(candidates.len(),4);
+        assert!(candidates.iter().all(|c|c["frames"]==44100));
+        let copy = collection(&stem_root,&id).join("sources/source.wav");
+        assert_eq!(specialist_commit::file_hash(&root,&copy).unwrap(),expected);
+        let mut job = json!({"status":"discarded","modelId":"scnet_int8","sourceFormat":"wav",
+            "sourceSha256":digest,"candidates":candidates});
+        cleanup_provisional(&root,&id,&mut job);
+        assert!(!copy.exists());
+        assert_eq!(specialist_commit::file_hash(&root,&path).unwrap(),expected);
+    }
 
     #[test]
     fn reads_latest_valid_progress_while_runner_log_is_open() {

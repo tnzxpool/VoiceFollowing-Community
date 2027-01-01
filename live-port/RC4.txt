@@ -1,0 +1,18 @@
+VoiceFollowing 1.1.0 RC4 · 1 gennaio 2027
+
+Estrai la versione in una cartella nuova. Esporta la scaletta dalla versione che usi e importala in RC4. Controlla brani, mix, testi e accordi prima di archiviare la copia precedente.
+
+Brani
+Seleziona un brano, ascolta uno strumento e confronta le prove nello stesso punto. La prova entra nel mix solo quando lo scegli. Il confronto con il residuo in Altri è temporaneo e richiede audio stereo compatibile di durata fino a sette minuti.
+
+Tempo
+Con A il click segue l'andamento rilevato. Con B scegli un tempo fisso per la base e attendi la preparazione. Verifica l'attacco, le variazioni di tempo e la posizione delle parole prima di suonare dal vivo. Il rilevamento può sbagliare.
+
+Modelli
+I pesi di separazione si scaricano a parte e restano nella copia che li ha installati. Verifica le condizioni di ogni modello. La scansione automatica Completa richiede un classificatore locale opzionale. Le prove manuali sono disponibili anche senza il classificatore.
+
+LIVE
+Seleziona un titolo in scaletta per prepararlo. La sincronizzazione vocale richiede il pacchetto con microfono e una lingua di canto supportata. La ricerca automatica dei testi invia metadati a LRCLIB. Puoi disattivarla in Opzioni testo.
+
+Su Linux servono FFmpeg e ffprobe. Avvia bash VoiceFollowing.command dalla cartella estratta.
+Su macOS 13.4 o successivo apri VoiceFollowing.app dal Finder. Le versioni Intel e Apple Silicon sono di prova con firma locale e senza notarizzazione Apple. Gatekeeper può bloccare l'avvio. Se il Mac segnala danni o contenuti pericolosi interrompi l'avvio e mantieni attive le protezioni.

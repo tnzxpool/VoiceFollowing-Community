@@ -1,0 +1,42 @@
+name: Studio RC4
+on:
+  push:
+    branches: [verify-rc4]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: Linux-x86_64
+            file: Linux-x86_64-r9.tar.gz
+            sha: 639b197fea191963254a8067960c2c47c35e4058dfcb6d17d08a4a85c23805ca
+          - os: macos-15-intel
+            platform: macOS-Intel
+            file: macOS-Intel-r9-test2.zip
+            sha: 24709630c22a2b9b937d5d7c3f99bf920d9b59f6cb3134105d3078cf307d91a1
+          - os: macos-15
+            platform: macOS-Silicon
+            file: macOS-Silicon-r9-test2.zip
+            sha: cf2bb9c31c010c66c7abe69889d6f7f346f45ec965168303112868e69f55e677
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - shell: bash
+        env:
+          FILE: ${{ matrix.file }}
+          SHA: ${{ matrix.sha }}
+          PLATFORM: ${{ matrix.platform }}
+        run: bash live-port/rc4.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.platform }}
+          path: output/*
+          if-no-files-found: error
+          compression-level: 0

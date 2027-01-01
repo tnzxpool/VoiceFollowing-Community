@@ -125,7 +125,8 @@ fn setting(value: &Value) -> Result<(), String> {
             .any(|key| click.get(*key).is_some_and(|v| !v.is_boolean())) ||
             click.get("volume").is_some_and(|v| !v.as_u64().is_some_and(|n| n <= 100)) ||
             click.get("bpm").is_some_and(|v| !number_in(v, 40.0, 240.0)) ||
-            click.get("offset").is_some_and(|v| !number_in(v, 0.0, 10.0)) {
+            click.get("offset").is_some_and(|v| !number_in(v, 0.0, 10.0)) ||
+            click.get("phaseTrimMs").is_some_and(|v| !v.as_i64().is_some_and(|n| (-250..=250).contains(&n))) {
             return Err("invalid click settings".into());
         }
     }
@@ -589,7 +590,7 @@ mod tests {
             "songs":[{"id":SONG_ID,"artist":"Synthetic","title":"Tone"}],
             "entries":[{"songId":SONG_ID,"base":false,"speed":1.12,"key":-2,
                         "levels":{"vocals":87},
-                        "click":{"enabled":true,"volume":35,"bpm":122,"offset":0.125}}]
+                        "click":{"enabled":true,"volume":35,"bpm":122,"offset":0.125,"phaseTrimMs":-30}}]
         })
     }
 
@@ -610,6 +611,7 @@ mod tests {
         assert_eq!(validated.manifest["entries"][0]["speed"], 1.12);
         assert_eq!(validated.manifest["entries"][0]["key"], -2);
         assert_eq!(validated.manifest["entries"][0]["click"]["offset"], 0.125);
+        assert_eq!(validated.manifest["entries"][0]["click"]["phaseTrimMs"], -30);
     }
 
     #[test]

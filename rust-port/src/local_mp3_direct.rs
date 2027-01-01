@@ -113,13 +113,25 @@ pub(crate) fn run_scnet(root: &Path, folder: &Path, source: &Path, separated: &P
     let staging = storage::within(root, &folder.join(format!(".scnet-{}-{nonce}", std::process::id())))?;
     fs::create_dir(&staging).map_err(|e| e.to_string())?;
     let media_marker = staging.join(SCNET_MEDIA_STAGE_MARKER);
-    if source.extension().is_some_and(|ext| !ext.eq_ignore_ascii_case("mp3")) {
+    let pcm = source.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("wav"));
+    if !pcm && source.extension().is_some_and(|ext| !ext.eq_ignore_ascii_case("mp3")) {
         storage::atomic_write(root, &media_marker, SCNET_MEDIA_STAGE_SIGNATURE)?;
     }
     let output = staging.join("output");
     println!("VF_PHASE scnet");
-    let execution = scnet_source::prepare_for_scnet(root, source, &staging, &temp, &cache)
-        .and_then(|work_source| execute_scnet(root, &executable, &weights, &work_source, &output, &temp, &cache));
+    let execution = if pcm {
+        let scratch = staging.join("pcm");
+        let run = execute_scnet(root, &executable, &weights, source, &scratch, &temp, &cache, true)
+            .and_then(|()| encode_scnet_pcm(root, source, &scratch, &output, &temp, &cache));
+        for role in model.roles() {
+            let _ = fs::remove_file(scratch.join(format!("{role}.wav")));
+        }
+        let _ = fs::remove_dir(scratch);
+        run
+    } else {
+        scnet_source::prepare_for_scnet(root, source, &staging, &temp, &cache)
+            .and_then(|work| execute_scnet(root, &executable, &weights, &work, &output, &temp, &cache, false))
+    };
     let decoded = staging.join(SCNET_MEDIA_WORK_FILE);
     if !decoded.is_file() || fs::remove_file(decoded).is_ok() { let _ = fs::remove_file(media_marker); }
     execution?;
@@ -146,10 +158,48 @@ pub(crate) fn run_scnet(root: &Path, folder: &Path, source: &Path, separated: &P
     Ok(frames)
 }
 
+// SCNet's own 320 kbps encoder does not report gapless trim. With a PCM source
+// that adds a different number of samples to different tracks. Use the lossless
+// engine output and encode each result once, preserving delay/padding metadata.
+fn encode_scnet_pcm(root: &Path, source: &Path, scratch: &Path, output: &Path,
+                    temp: &Path, cache: &Path) -> Result<(),String> {
+    let ffmpeg = model_profiles::tool(root, "ffmpeg")?;
+    let frames = crate::wav::inspect(&mut File::open(source).map_err(|e|e.to_string())?)?.frames;
+    let model = job::BaseModel::ScnetInt8;
+    fs::create_dir(output).map_err(|e|e.to_string())?;
+    for role in model.roles().iter().copied().chain(std::iter::once("audio")) {
+        let path = if role == "audio" { source.to_owned() } else {
+            let path = storage::within(root,&scratch.join(format!("{role}.wav")))?;
+            // This SCNet engine writes RIFF float32 stereo with a 44-byte header.
+            if !path.starts_with(scratch) || !path.is_file() || path.metadata().map_err(|e|e.to_string())?.len()!=44+frames*8 {
+                return Err(format!("Traccia SCNet incompleta o non allineata: {role}"));
+            }
+            path
+        };
+        let mut command = Command::new(&ffmpeg);
+        command.current_dir(root).env("TEMP",temp).env("TMP",temp).env("TMPDIR",temp)
+            .env("XDG_CACHE_HOME",cache).stdin(Stdio::null()).stdout(Stdio::null())
+            .args(["-nostdin","-v","error","-xerror","-n","-protocol_whitelist","file","-f","wav","-i"])
+            .arg(path).args(["-map","0:a:0","-map_metadata","-1","-ac","2","-ar","44100",
+                "-c:a","libmp3lame","-b:a","320k","-write_xing","1","-f","mp3"])
+            .arg(output.join(format!("{role}.mp3")));
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x0800_0000);
+        }
+        if !command.status().map_err(|e|e.to_string())?.success() {
+            return Err(format!("Codifica del risultato SCNet non riuscita: {role}"));
+        }
+    }
+    write_json(root,&output.join("result.json"),&json!({"status":"complete","format":"mp3","device":"cpu",
+        "model":model.id(),"frames":frames,"sampleRate":44100,"channels":2}))
+}
+
 fn execute_scnet(root: &Path, executable: &Path, weights: &Path, source: &Path,
-                 output: &Path, temp: &Path, cache: &Path) -> Result<(), String> {
+                 output: &Path, temp: &Path, cache: &Path, pcm: bool) -> Result<(), String> {
     let mut command = Command::new(executable);
-    command.arg(weights).arg(source).arg(output).arg("--voicefollowing")
+    command.arg(weights).arg(source).arg(output).arg(if pcm { "--wav" } else { "--voicefollowing" })
         .current_dir(root)
         .env("TEMP", temp).env("TMP", temp).env("TMPDIR", temp)
         .env("XDG_CACHE_HOME", &cache)
@@ -168,11 +218,12 @@ fn execute_scnet(root: &Path, executable: &Path, weights: &Path, source: &Path,
     let (finish, wait) = std::sync::mpsc::channel::<()>();
     let monitor = std::thread::spawn(move || {
         let mut previous = 0;
+        let ext = if pcm { "wav" } else { "mp3" };
         while let Err(std::sync::mpsc::RecvTimeoutError::Timeout) =
             wait.recv_timeout(std::time::Duration::from_secs(1))
         {
             let count = ["drums", "bass", "other", "vocals", "audio"].iter()
-                .filter(|stem| folder.join(format!("{stem}.mp3")).metadata().is_ok_and(|m| m.len() > 0))
+                .filter(|stem| folder.join(format!("{stem}.{ext}")).metadata().is_ok_and(|m| m.len() > 0))
                 .count();
             if count > previous {
                 println!("VF_FILES {count}");
@@ -234,7 +285,8 @@ pub(crate) fn separate_source(root: &Path, folder: &Path, source: &Path,
         fs::create_dir(&stage).map_err(|e| e.to_string())?;
         let marker = stage.join(SCNET_MEDIA_STAGE_MARKER);
         let output = stage.join("output");
-        let work_source = if model == job::BaseModel::Cpu6 {
+        let work_source = if model == job::BaseModel::Cpu6 &&
+            !source.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("wav")) {
             if source.extension().is_some_and(|ext| !ext.eq_ignore_ascii_case("mp3")) {
                 storage::atomic_write(root, &marker, SCNET_MEDIA_STAGE_SIGNATURE)?;
             }
@@ -274,6 +326,20 @@ pub fn run_media(spec: &DirectLocalJob, project_root: &Path) -> Result<Value, St
     run_local(spec, project_root, true)
 }
 
+// Only internal recalculation jobs can hand a PCM snapshot directly to the
+// engines. The regular local MP3 and media import contracts stay unchanged.
+pub(crate) fn recalculation_wav(job: &str, sources: &Path, path: &Path) -> Result<u64, String> {
+    let key = job.strip_prefix("local-recalc-").ok_or("Atteso un ricalcolo privato")?;
+    if key.len() != 32 || !key.bytes().all(|c| c.is_ascii_hexdigit()) ||
+        path != sources.join("source.wav") || sources.join("source.mp3").exists() {
+        return Err("Copia di lavoro del ricalcolo non valida".into());
+    }
+    let mut file = File::open(path).map_err(|e| e.to_string())?;
+    let frames = crate::wav::inspect(&mut file)?.frames;
+    if frames == 0 { return Err("La traccia WAV è vuota".into()); }
+    Ok(frames)
+}
+
 fn run_local(spec: &DirectLocalJob, project_root: &Path, media: bool) -> Result<Value, String> {
     if !spec.job_id.starts_with("local-") || spec.job_id.len() > 60 {
         return Err("Job locale non valido: usare local-<id>".into());
@@ -299,6 +365,8 @@ fn run_local(spec: &DirectLocalJob, project_root: &Path, media: bool) -> Result<
         if !scnet_source::supported(&source) {
             return Err("Scegli un file locale MP3, MP4, M4A o WebM".into());
         }
+    } else if extension == "wav" && matches!(job.model, job::BaseModel::ScnetInt8 | job::BaseModel::Cpu6) {
+        recalculation_wav(&job.job_id, &sources, &source)?;
     } else if extension != "mp3" {
         return Err("L'importazione MP3 richiede un file .mp3".into());
     }

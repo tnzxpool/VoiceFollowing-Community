@@ -15,6 +15,11 @@
   <script src="/i18n.js" defer></script>
   <script src="/text-language.js" defer></script>
   <script src="/beat-detector.js" defer></script>
+  <link rel="stylesheet" href="/studio-ux.css">
+  <link rel="stylesheet" href="/setlist-ux.css">
+  <link rel="stylesheet" href="/tracks-ux.css">
+  <link rel="stylesheet" href="/live-ux.css">
+  <script src="/studio-ux.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/model-download.js" defer></script>
   <script src="/breakout.js" defer></script>
@@ -22,7 +27,7 @@
 <body>
   <header class="topbar">
     <a class="skip-link" href="#main">Vai al contenuto</a>
-    <button class="brand" id="go-home" type="button" aria-label="VoiceFollowing, torna alla home"><span class="brand-mark">VF</span><span>VoiceFollowing<small>1.1.0 · RC3</small></span></button>
+    <button class="brand" id="go-home" type="button" aria-label="VoiceFollowing, torna alla home"><span class="brand-mark">VF</span><span>VoiceFollowing<small>1.1.0 · RC4</small></span></button>
     <nav class="main-nav" aria-label="Aree principali">
       <button type="button" data-view="songs">Brani</button>
       <button type="button" data-view="scalette">Scalette</button>
@@ -96,8 +101,8 @@
 <section id="studio-intake" hidden><div class="intake-head"><strong id="intake-title">Importa</strong><small id="vf-search-help">Un brano per riga. Puoi incollare anche una playlist YouTube.</small><button type="button" id="intake-close">Chiudi ×</button></div><p id="studio-message" role="status"></p></section>
 <section id="first-song" hidden>
 <svg viewBox="0 0 640 130" aria-hidden="true" focusable="false"><defs><linearGradient id="wave"><stop stop-color="#35d9cc"/><stop offset=".5" stop-color="#9082ff"/><stop offset="1" stop-color="#ff9881"/></linearGradient></defs><path id="score" stroke="url(#wave)" stroke-width="4" stroke-linecap="round"/></svg>
-<h2>Quale brano vuoi provare?</h2><p>Cerca su YouTube<br>Hai già preparato una serata? Importa il tuo archivio.</p>
-<button type="button" id="first-file">Scegli un file</button></section>
+<h2>Quale brano vuoi provare?</h2>
+<div class="first-choices"><button type="button" id="first-file">Scegli un file</button><button type="button" id="first-web">Cerca su YouTube</button><button type="button" id="first-archive">Importa archivio</button></div></section>
 <aside class="songs-experiment" role="note"><p>VoiceFollowing è sperimentale e usa modelli esterni in evoluzione.</p><p>La qualità delle tracce può essere scarsa; lavoriamo per migliorarla.</p><p>Prepara i brani sul PC. Il LIVE su tablet è un obiettivo futuro, non ancora garantito.</p></aside>
       <div class="surface songs-acquire" hidden><label for="songs-acquire-input">Titoli o playlist YouTube</label><textarea id="songs-acquire-input" rows="3" maxlength="10000" placeholder="Artista - Titolo oppure https://youtube.com/playlist?list=..."></textarea><div class="songs-acquire-actions"><button type="button" class="button primary" id="songs-acquire-start">Trova e prepara i brani <span aria-hidden="true">↗</span></button><span>Puoi continuare a usare l'app durante la preparazione.</span></div><div class="acquire-setlist"><label class="acquire-setlist-toggle"><input type="checkbox" id="acquire-add-setlist"><span>Aggiungi alla scaletta</span></label><div class="acquire-setlist-options" id="acquire-setlist-options" hidden><label for="acquire-setlist-picker">Scaletta</label><select id="acquire-setlist-picker"></select><button type="button" class="button secondary" id="acquire-new-setlist">Nuova scaletta +</button></div></div><p id="songs-acquire-feedback" role="status" aria-live="polite"></p></div>
       <form class="surface songs-acquire" id="youtube-direct" hidden>
@@ -117,13 +122,13 @@
           <p id="youtube-direct-prepare-status" role="status"></p>
         </div>
       </form>
-      <details class="surface mp3-import" open><summary>Hai già un MP3? Aggiungilo ai brani</summary><div class="mp3-import-grid"><label>Artista<input id="mp3-artist" type="text" maxlength="100" placeholder="Artista"></label><label>Titolo<input id="mp3-title" type="text" maxlength="150" placeholder="Titolo"></label><label><span id="local-media-formats">MP3</span><input id="mp3-file" type="file" accept=".mp3,audio/mpeg"></label><label id="mp3-model-choice" hidden>Modello di separazione<select id="mp3-model"></select></label><button type="button" class="button primary" id="upload-mp3">Aggiungi alla libreria</button></div><p id="mp3-status" role="status" aria-live="polite"></p><p id="mp3-import-help">Il brano originale entra in libreria senza separazione. Puoi continuare a usare l'app.</p></details>
+      <details class="surface mp3-import" open><summary>Hai già un MP3? Aggiungilo ai brani</summary><div class="mp3-import-grid"><label class="file-source"><span id="local-media-label">File audio o video</span> <small id="local-media-formats">MP3</small><input id="mp3-file" type="file" accept=".mp3,audio/mpeg"></label><label>Artista<input id="mp3-artist" type="text" maxlength="100" placeholder="Artista"></label><label>Titolo<input id="mp3-title" type="text" maxlength="150" placeholder="Titolo"></label><label id="mp3-model-choice" hidden>Modello di separazione<select id="mp3-model"></select></label><button type="button" class="button primary" id="upload-mp3">Aggiungi alla libreria</button></div><p id="mp3-status" role="status" aria-live="polite"></p><p id="mp3-import-help">Il brano originale entra in libreria senza separazione. Puoi continuare a usare l'app.</p></details>
       <div id="songs-choices" class="job-choices" aria-live="polite"></div>
       <div id="songs-job-list" class="songs-job-list" aria-live="polite"></div>
       <details class="vf-game" id="vf-game" hidden><summary>Breakout <svg class="vf-game-mouse" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></svg></summary><div class="vf-game-body"><p class="vf-game-hint" id="vf-game-hint">Muovi il mouse sul gioco per spostare la racchetta.</p><canvas id="vf-game-canvas" width="300" height="170" aria-label="Breakout" aria-describedby="vf-game-hint"></canvas><div class="vf-game-controls"><button type="button" id="vf-game-left" aria-label="←">◀</button><button type="button" id="vf-game-start">Avvia</button><button type="button" id="vf-game-right" aria-label="→">▶</button><button type="button" id="vf-game-sound" aria-label="Audio" aria-pressed="false">🔇</button></div></div></details>
-      <div class="songs-library-heading"><h2>Brani pronti</h2><span>I testi e gli accordi si modificano qui.</span></div>
+      <div class="songs-library-heading"><h2>Brani pronti</h2></div>
       <div class="songs-workspace">
-        <div class="surface songs-list-panel"><label class="search-label">Cerca tra i brani pronti <input type="search" id="songs-search" placeholder="Titolo o artista"></label><div id="songs-list" class="songs-list" aria-label="Brani nella Libreria"></div></div>
+        <div class="surface songs-list-panel"><label class="search-label">Cerca tra i brani pronti <input type="search" id="songs-search" placeholder="Titolo o artista"></label><div class="song-list-options"><span id="song-list-properties" aria-live="polite"></span><label>Ordina per <select id="song-library-order"><option value="artist">Artista</option><option value="title">Titolo</option><option value="duration">Durata</option></select></label></div><div id="songs-list" class="songs-list" aria-label="Brani nella Libreria"></div></div>
         <div class="surface song-detail" id="song-detail" aria-live="polite"></div>
       </div>
       <div class="track-preview-bar" id="track-preview-bar" hidden><strong id="track-preview-name"></strong><audio id="track-preview-player" controls preload="none"></audio><button type="button" id="track-preview-close" aria-label="Chiudi avviso">×</button></div>
@@ -132,7 +137,7 @@
 
     <section class="view setlist-view" id="view-scalette" hidden aria-labelledby="setlist-title">
       <div class="setlists-heading">
-        <h1 id="setlist-title">Scalette</h1>
+        <h1 id="setlist-title">Scalette</h1><button type="button" class="button secondary" id="new-setlist">Nuova scaletta +</button>
         <details class="setlist-file-menu"><summary>Archivio</summary><div>
           <button type="button" class="button secondary" id="import-transfer">Importa scaletta o archivio</button>
           <button type="button" class="button secondary" id="export-archive">Esporta archivio completo</button>
@@ -142,17 +147,27 @@
       <p id="transfer-state" role="status" aria-live="polite"></p>
       <div class="saved-setlists" hidden><strong><span>Scalette</span> <span id="saved-setlist-count"></span></strong><p>Scegli scaletta</p><div id="saved-setlist-list" class="saved-setlist-list"></div></div>
 
+      <dialog id="setlist-sheet" aria-labelledby="setlist-sheet-title">
+        <form>
+          <header><h2 id="setlist-sheet-title">Proprietà scaletta</h2><button type="button" data-dismiss aria-label="Chiudi">×</button></header>
+          <label class="setlist-name-label">Nome della scaletta <input id="setlist-name" type="text" maxlength="100" required></label>
+          <label class="setlist-gap"><span>Pausa tra i brani</span> <input id="live-transition-seconds" type="number" min="0" max="60" step="1" value="3" required> s</label>
+          <p class="gap-hint">La pausa vale per tutte le scalette.</p>
+          <p role="status"></p>
+          <footer><button type="button" data-dismiss>Annulla</button><button type="submit" id="setlist-accept">Salva</button></footer>
+        </form>
+      </dialog>
       <div class="setlist-grid">
-        <div class="surface setlist-surface"><div class="setlist-top"><label>Scaletta <select id="setlist-picker" aria-label="Scegli scaletta"></select></label><span id="save-state">Salvata</span><button type="button" class="button secondary" id="new-setlist">Nuova scaletta +</button><details class="setlist-file-menu"><summary>Salva scaletta</summary><div>
+        <div class="surface setlist-surface"><div class="setlist-top"><label>Scaletta <select id="setlist-picker" aria-label="Scegli scaletta"></select></label><span id="save-state">Salvata</span><button id="setlist-edit" type="button" aria-haspopup="dialog">Proprietà</button><details class="setlist-file-menu"><summary>Esporta</summary><div>
           <button type="button" class="button secondary" id="export-setlist">Senza audio</button>
           <button type="button" class="button secondary" id="export-setlist-complete">Con audio</button>
-        </div></details></div><label class="setlist-name-label">Nome della scaletta <input id="setlist-name" type="text" maxlength="100"></label><div id="setlist-items" class="setlist-items"></div><div class="setlist-footer"><span id="setlist-total"></span><label class="setlist-gap"><span>Pausa tra i brani</span> <input id="live-transition-seconds" type="number" min="0" max="60" step="1" value="3"> s</label><button type="button" class="button secondary" id="setlist-prepare-missing" hidden>Prepara i brani mancanti</button><button type="button" class="button primary" id="open-live">Apri nel LIVE <span aria-hidden="true">↗</span></button></div><p id="export-location" class="export-location"></p></div>
-        <div class="surface add-surface"><div class="section-caption">Aggiungi dalla Libreria</div><input type="search" id="add-search" placeholder="Cerca titolo o artista" aria-label="Cerca brani da aggiungere"><div class="add-list" id="add-list"></div></div>
+        </div></details></div><dl id="setlist-properties" class="setlist-properties" hidden><div><dt>Brani</dt><dd data-prop="count"></dd></div><div><dt>Audio pronto</dt><dd data-prop="ready"></dd></div><div><dt>Durata audio</dt><dd data-prop="duration"></dd></div></dl><button id="sheet-library" type="button" aria-expanded="false" aria-controls="setlist-library">Aggiungi brani</button><div id="setlist-items" class="setlist-items"></div><div class="setlist-footer"><span id="setlist-total"></span><button type="button" class="button secondary" id="setlist-prepare-missing" hidden>Prepara i brani mancanti</button><button type="button" class="button primary" id="open-live">Apri nel LIVE <span aria-hidden="true">↗</span></button></div><p id="export-location" class="export-location"></p></div>
+        <div class="surface add-surface" id="setlist-library"><div class="section-caption"><span>Aggiungi dalla Libreria</span><button type="button" id="close-add">Fine</button></div><input type="search" id="add-search" placeholder="Cerca titolo o artista" aria-label="Cerca brani da aggiungere"><div class="add-list" id="add-list"></div></div>
       </div>
     </section>
 
     <section class="view live-view" id="view-live" hidden aria-labelledby="live-title">
-      <div class="live-top"><div><div class="eyebrow">LIVE</div><h1 id="live-title">La tua scaletta è pronta.</h1><p id="live-context">Apri una scaletta per iniziare.</p><label class="live-setlist-select">Scaletta da eseguire <select id="live-setlist-picker" aria-label="Scaletta da eseguire"></select></label></div><div class="stage-tools">
+      <div class="live-top"><div><div class="eyebrow">LIVE</div><h1 id="live-title">La tua scaletta è pronta.</h1><p id="live-context">Apri una scaletta per iniziare.</p><button type="button" id="stage-queue" aria-controls="live-setlist-widget" aria-expanded="false">Scaletta</button><label class="live-setlist-select">Scaletta da eseguire <select id="live-setlist-picker" aria-label="Scaletta da eseguire"></select></label></div><div class="stage-tools">
           <button type="button" id="stage-smaller" aria-label="Riduci testo">A−</button>
           <button type="button" id="stage-larger" aria-label="Ingrandisci testo">A+</button>
           <button type="button" id="stage-mix" aria-controls="stage-side" aria-expanded="false">Mixer</button>
@@ -162,6 +177,16 @@
           <div class="live-song-meta"><span id="stage-next"></span><span id="live-position"></span><span id="live-duration"></span></div>
           <h2 id="live-song-title">—</h2>
           <p id="live-artist"></p>
+          <div id="live-tools" hidden>
+            <div id="live-tempo-switch" role="group" aria-label="Tempo e click">
+              <button type="button" id="live-mode-a" aria-pressed="true">A · Segui il brano</button>
+              <button type="button" id="live-mode-b" aria-pressed="false">B · Tempo fisso</button>
+              <label><input id="live-fixed-bpm" type="number" step="1" min="40" max="240" inputmode="numeric" placeholder="Auto" aria-label="BPM fisso"> BPM</label>
+            </div>
+            <button type="button" id="quick-click" aria-pressed="false">Click</button>
+            <button type="button" id="quick-bass" aria-pressed="false">Basso</button>
+          </div>
+          <div class="live-tempo-progress"><span id="live-tempo-status" role="status"></span><button type="button" id="live-tempo-cancel" hidden>Annulla</button></div>
           <div class="lyrics-panel" id="lyrics-panel"><p>Apri una scaletta per vedere il testo.</p></div>
           <div class="transport">
             <button type="button" id="live-prev" aria-label="Brano precedente">←</button>
@@ -190,7 +215,7 @@
           <div class="timeline"><span id="time-now">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posizione del brano"><span id="time-total">0:00</span></div>
           <div id="live-transition-status" role="status" aria-live="polite"></div>
         </div>
-        <aside class="live-side" id="stage-side" hidden><button type="button" class="button live-exit" id="live-open-song-detail" hidden>Apri scheda brano</button>
+        <aside class="live-side" id="stage-side" hidden><button type="button" id="stage-mix-close" aria-label="Chiudi il mixer">×</button><button type="button" class="button live-exit" id="live-open-song-detail" hidden>Apri scheda brano</button>
           <div class="next-card"><span class="section-caption">Dopo</span><strong id="next-title">—</strong><small id="next-artist"></small></div>
           <div class="mixer-card">
             <div class="mixer-heading"><div><span class="section-caption">Il tuo mix</span><h3>Strumenti</h3></div><span class="mix-ready">6 tracce</span></div>

@@ -3,6 +3,14 @@ const js=fs.readFileSync(require('node:path').join(__dirname,'app.js'),'utf8');
 const source=js.slice(js.indexOf('function mp3PreparationAvailable(state){'),js.indexOf('function renderSetlists(){'));
 function setup(state,{refreshFails=false,uploadFails=false}={}){
   const file={name:'song.mp3',size:1024}, nodes={'#mp3-file':{files:[file]},'#mp3-artist':{value:'Artista'},'#mp3-title':{value:'Titolo'},'#upload-mp3':{disabled:false,textContent:''},'#mp3-status':{textContent:''}},calls=[],toasts=[];
+  const classes=new Set();
+  nodes['#mp3-status'].classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)};
+  for(const name of ['#mp3-artist','#mp3-title','#mp3-file']){
+    const el=nodes[name];
+    el.setAttribute=(k,v)=>el[k]=v;
+    el.removeAttribute=k=>delete el[k];
+    el.focus=()=>{el.focused=true};
+  }
   const ctx={data:state,mp3UploadInFlight:false,mp3UploadMessage:'',tr:x=>x,esc:String,$:x=>nodes[x],showToast:x=>toasts.push(x),encodeURIComponent,fetch:async(url,options)=>{calls.push({url,options});return {ok:!uploadFails,json:async()=>uploadFails?({error:'Motore non disponibile'}):({id:'job',status:'running'})}},refresh:async()=>{if(refreshFails)throw Error('offline')}};
   vm.createContext(ctx);vm.runInContext(source,ctx);return {ctx,nodes,calls,toasts,file};
 }
@@ -10,6 +18,25 @@ test('Rust portable is disabled when capability is absent or false; old Python r
   for(const state of [{experimental:true},{experimental:true,capabilities:{mp3Prepare:false}}]){const s=setup(state);s.ctx.renderMp3Availability();assert.equal(s.nodes['#upload-mp3'].disabled,true);assert.match(s.nodes['#mp3-status'].textContent,/non disponibile/)}
   assert.equal(setup({}).ctx.mp3PreparationAvailable({}),true);
   assert.equal(setup({experimental:true,capabilities:{mp3Prepare:true}}).ctx.mp3PreparationAvailable({experimental:true,capabilities:{mp3Prepare:true}}),true);
+});
+test('empty fields are flagged before any download, focus moves to the first missing value',async()=>{
+  const s=setup({experimental:true,capabilities:{mp3Prepare:true}});
+  s.nodes['#mp3-artist'].value='   ';
+  s.nodes['#mp3-title'].value='';
+  await s.ctx.uploadMp3();
+  assert.equal(s.calls.length,0);
+  assert.match(s.nodes['#mp3-status'].textContent,/Artista, Titolo/);
+  assert.equal(s.nodes['#mp3-artist'].focused,true);
+  assert.equal(s.nodes['#mp3-title']['aria-invalid'],'true');
+  s.nodes['#mp3-artist'].value='Artista';
+  s.nodes['#mp3-artist'].oninput();
+  assert.equal(s.nodes['#mp3-title']['aria-invalid'],'true');
+  assert.equal(s.nodes['#mp3-artist']['aria-invalid'],undefined);
+  assert.match(s.nodes['#mp3-status'].textContent,/Titolo/);
+  s.nodes['#mp3-title'].value='Titolo';
+  s.nodes['#mp3-title'].oninput();
+  assert.equal(s.nodes['#mp3-title']['aria-invalid'],undefined);
+  assert.equal(s.nodes['#mp3-status'].textContent,'');
 });
 test('unavailable upload never sends a file',async()=>{const s=setup({experimental:true,capabilities:{mp3Prepare:false}});await s.ctx.uploadMp3();assert.equal(s.calls.length,0);assert.equal(s.nodes['#upload-mp3'].disabled,true)});
 test('allowed upload sends MP3, reports receipt even if refresh later fails',async()=>{const s=setup({experimental:true,capabilities:{mp3Prepare:true}},{refreshFails:true});await s.ctx.uploadMp3();assert.equal(s.calls.length,1);assert.equal(s.calls[0].options.body,s.file);assert.equal(s.calls[0].options.headers['Content-Type'],'audio/mpeg');assert.match(s.nodes['#mp3-status'].textContent,/MP3 ricevuto/);assert.equal(s.nodes['#upload-mp3'].disabled,false)});

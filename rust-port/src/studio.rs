@@ -4,6 +4,10 @@ use serde_json::Value;
 
 pub const FILTERS: &[(&str, &str, &str)] = &[
     ("drums","drums","cpu6"),
+    ("other","harmonica","studio-harmonica"),
+    ("other","accordion","studio-accordion"),
+    ("other","organ","studio-organ"),
+    ("other","synth","studio-synth"),
     ("other","guitar","studio-guitar"),
     ("guitar","guitar","studio-guitar"),
     ("other","piano","studio-piano"),

@@ -170,7 +170,14 @@ pub fn studio_pass(root:&Path,job:&str,id:&str,frames:u64)->Result<(),String>{
     let (weights,profile)=model_profiles::studio_files(root,id)?;
     let role=id.strip_prefix("studio-").ok_or("Specialista non valido")?;
     let folder=storage::within(root,&root.join("collections").join(job))?;
-    let input=storage::within(root,&folder.join("sources/source.mp3"))?;
+    let sources=storage::within(root,&folder.join("sources"))?;
+    let wav=storage::within(root,&sources.join("source.wav"))?;
+    let input=if wav.is_file(){
+        if crate::local_mp3_direct::recalculation_wav(job,&sources,&wav)?!=frames {
+            return Err("Durata della copia WAV non coerente con la prova".into());
+        }
+        wav
+    } else { storage::within(root,&sources.join("source.mp3"))? };
     let stage=folder.join("pass");
     let output=folder.join("separated-mp3");
     fs::create_dir(&stage).map_err(|e|e.to_string())?;

@@ -1,2 +1,2 @@
-# The installer verifies the SHA-256 of these exact bytes.
-*.yaml -text
+# Preserve byte-exact model configurations for the offline integrity check.
+*.yaml -text -diff

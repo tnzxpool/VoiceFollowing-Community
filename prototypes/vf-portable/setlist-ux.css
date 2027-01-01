@@ -1,0 +1,226 @@
+/* Set manager: queue and library are independently scrollable. */
+#view-scalette:not([hidden]) {
+  display:flex;flex-direction:column;max-width:none;padding:0 18px 16px;
+  height:100dvh;color:var(--studio-ink);background:var(--paper)!important;
+}
+#view-scalette .setlists-heading {min-height:68px;margin:0;gap:12px;justify-content:flex-end}
+#view-scalette #setlist-title {font-size:24px;margin-right:auto}
+#view-scalette .setlist-grid {
+  flex:1;min-height:0;align-items:stretch;display:grid;grid-template-columns:minmax(0,1.68fr) minmax(270px,1fr)!important;
+  grid-template-rows:minmax(0,1fr);margin:0;gap:15px
+}
+#view-scalette .setlist-grid .surface {
+  display:flex;flex-flow:column nowrap;min-width:0;min-height:0;max-height:none;gap:0;
+  background:#fff;border:1px solid var(--rule);box-shadow:none;border-radius:12px;padding:17px 18px
+}
+#view-scalette .setlist-top {display:flex;align-items:center;margin:0 0 6px;gap:7px;flex-wrap:nowrap}
+#view-scalette .setlist-top label {flex:1;min-width:0;font-size:0;display:block}
+#view-scalette #setlist-picker {font-size:18px;font-weight:650;width:100%;margin:0;height:44px;min-width:0;padding:0 10px}
+#view-scalette :is(#setlist-picker,#add-search,#setlist-name,#live-transition-seconds) {
+  border-radius:8px;background:#f6f8fb;color:#19283d;border:1px solid #d8dfe8
+}
+#view-scalette :is(#setlist-edit,.setlist-file-menu summary,#sheet-library,#close-add,#setlist-sheet button) {
+  font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;background:white;
+  border:1px solid #cad4e2;color:#233755;min-height:40px;border-radius:8px;padding:0 12px;
+  align-items:center;justify-content:center;display:inline-flex
+}
+#view-scalette #new-setlist {background:#162539;color:white;border:0;border-radius:8px;padding:0 15px;min-height:40px;font-size:14px}
+#view-scalette .setlist-file-menu {position:relative}
+#view-scalette .setlist-file-menu summary {list-style:none}
+#view-scalette .setlist-file-menu summary::after {content:"";border:4px solid transparent;border-top-color:currentColor;margin:5px 0 0 9px}
+#view-scalette .setlist-file-menu[open]>div {
+  display:flex;flex-flow:column nowrap;gap:4px;position:absolute;z-index:11;right:0;top:calc(100% + 3px);
+  width:max-content;max-width:min(310px,90vw);border:1px solid var(--rule);border-radius:11px;background:white;
+  padding:7px;box-shadow:0 12px 35px #0e203220
+}
+#view-scalette .setlist-file-menu[open]>div :is(button,label) {
+  display:flex;align-items:center;justify-content:flex-start;gap:9px;font-size:15px;text-align:left;
+  min-height:42px;width:100%;color:#203754;background:transparent;padding:0 12px;border:0
+}
+#view-scalette .setlist-file-menu[open]>div label {margin-top:5px;border-top:1px solid var(--rule);padding-top:4px}
+#view-scalette .setlist-file-menu[open]>div button:hover {background:#edf2f8}
+#view-scalette #save-state {order:10;font-weight:600;font-size:13px}
+#view-scalette #save-state:not([data-state]),#view-scalette #save-state[data-state=saved] {display:none}
+#view-scalette #setlist-properties {padding:8px 0 15px;margin:0;gap:16px;border-color:var(--rule)}
+#view-scalette #setlist-properties dt {font-size:14px;color:#51657d}
+#view-scalette #setlist-properties dd {font-size:15px}
+#view-scalette #setlist-items,#view-scalette #add-list {min-height:0;max-height:none;flex:1;overflow-y:auto;overflow-x:hidden;margin:0;padding:0;gap:0;overscroll-behavior:contain}
+#view-scalette #setlist-items .setlist-item,#view-scalette #add-list .add-row {
+  display:flex;align-items:center;gap:10px;padding:11px 3px;margin:0;
+  border:0;border-radius:0;border-bottom:1px solid #e6ebf0;background:white;min-height:62px
+}
+#view-scalette #setlist-items .setlist-item:hover {background:#f8fafc}
+#view-scalette #setlist-items .index {flex:0 0 auto;color:#586e88;font-variant-numeric:tabular-nums}
+#view-scalette #setlist-items .name,#view-scalette #add-list .add-row>div {flex:1;min-width:0;cursor:pointer}
+#view-scalette #add-list .add-row>div {cursor:default}
+#view-scalette :is(#setlist-items .name,#add-list .add-row) :is(strong,small) {
+  display:block;font-size:16px;line-height:1.32;text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+}
+#view-scalette :is(#setlist-items .name,#add-list .add-row) small {font-size:14px;color:#52637c}
+#view-scalette #setlist-items .setlist-item .name .setlist-facts {display:block;font-size:13px;color:#415b7b}
+#view-scalette #setlist-items .name .setlist-setting {display:none}
+#view-scalette #setlist-items .item-actions {display:flex;flex:0 0 auto;gap:5px;flex-wrap:nowrap}
+#view-scalette #setlist-items .item-actions button {
+  min-height:38px;min-width:36px;border-radius:8px;font-size:17px;padding:0 7px;
+  border:1px solid transparent;background:#f1f5f9;color:#344d69;box-shadow:none
+}
+#view-scalette #setlist-items .item-actions .base-pill[aria-pressed=true] {font-weight:600;font-size:13px;border:1px solid #c5dbd2;color:#15634a;background:#e6f4eb}
+#view-scalette #setlist-items .item-actions .off {background:#f3f5f8;border-color:#dde3eb;color:#586880}
+#view-scalette #setlist-items .item-actions [data-remove] {display:none}
+#view-scalette #setlist-items .item-actions button:disabled {background:transparent;color:#9aa8b8}
+#view-scalette #add-list button {min-width:84px;min-height:40px;padding:6px 9px;border-radius:8px;font-size:14px;color:#24466b;background:#eaf1fa}
+#view-scalette #setlist-library .section-caption {margin:0 0 14px;font-size:17px;letter-spacing:0;text-transform:none;color:#162539}
+#view-scalette #add-search {min-height:42px;margin-bottom:8px;font-size:15px}
+#view-scalette .setlist-footer {gap:8px;display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid var(--rule);margin:4px 0 0;padding-top:12px}
+#view-scalette #setlist-total {margin-right:auto;font-size:13px;color:#52647c}
+#view-scalette #open-live,#view-scalette #setlist-sheet #setlist-accept {background:#ffd145;color:#192435;border:0;font-weight:650;border-radius:8px;min-height:42px}
+#view-scalette button#sheet-library,#view-scalette button#close-add,#view-scalette #export-location:empty,#view-scalette #transfer-state:empty {display:none}
+#view-scalette #setlist-sheet {padding:0;border:1px solid var(--rule);border-radius:15px;width:min(410px,94vw);margin:auto;color:#17233a;box-shadow:0 20px 70px #11233d3b}
+#view-scalette #setlist-sheet::backdrop {background:#0d192e70}
+#view-scalette #setlist-sheet form {display:grid;gap:16px;padding:18px 20px}
+#view-scalette #setlist-sheet :is(header,footer) {position:static;display:flex;align-items:center;gap:8px;width:auto;justify-content:space-between;background:none;padding:0}
+#view-scalette #setlist-sheet h2 {font-size:20px;margin:0}
+#view-scalette #setlist-sheet header button {font-size:23px;border:0}
+#view-scalette #setlist-sheet footer {justify-content:flex-end}
+#view-scalette #setlist-sheet label {font-size:15px;display:flex;align-items:center;gap:8px;margin:0}
+#view-scalette #setlist-sheet .setlist-name-label {flex-direction:column;align-items:stretch}
+#view-scalette #setlist-sheet input {min-height:42px;padding:6px 11px;font-size:16px}
+#view-scalette #setlist-sheet p {font-size:14px;color:#52647c;margin:0}
+#view-scalette #setlist-sheet .gap-hint {margin-top:-11px}
+#view-scalette #setlist-sheet [role=status] {color:#b02637}
+#view-scalette #setlist-sheet p:empty {display:none}
+@media(max-width:1160px) {
+  #view-scalette:not([hidden]) {height:calc(100dvh - 58px);padding:0 12px 10px}
+  #view-scalette .setlists-heading {min-height:54px}
+}
+@media (max-width:1070px) {
+  #view-scalette #setlist-items .item-actions [data-move] {display:none}
+  #view-scalette .setlist-grid {gap:10px}
+  #view-scalette .setlist-grid .surface {padding:12px}
+  #view-scalette .setlist-grid {grid-template-columns:minmax(0,1.6fr) minmax(228px,1fr)!important}
+}
+@media (max-width:760px){
+  #view-scalette:not([hidden]) {padding:0 9px 10px!important;height:calc(100dvh - 58px)}
+  #view-scalette .setlists-heading {min-height:58px;gap:5px}
+  #view-scalette #setlist-title {font-size:20px}
+  #view-scalette .setlist-grid {display:flex!important}
+  #view-scalette .setlist-grid .surface {width:100%;padding:10px}
+  #view-scalette:not(.adding) #setlist-library,#view-scalette.adding .setlist-surface {display:none}
+  #view-scalette button#sheet-library,#view-scalette button#close-add {display:flex}
+  #view-scalette #sheet-library {margin:10px 0 0}
+  #view-scalette #setlist-library .section-caption {display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #view-scalette .setlist-top {flex-wrap:wrap}
+  #view-scalette .setlist-top label {flex:1 1 100%}
+  #view-scalette .setlist-top :is(#setlist-edit,.setlist-file-menu) {flex:1}
+  #view-scalette .setlist-top .setlist-file-menu summary {width:100%}
+  #view-scalette #setlist-properties {gap:8px;justify-content:space-between;flex-wrap:wrap;padding:6px 0 10px}
+  #view-scalette #setlist-properties>div {gap:4px}
+  #view-scalette #setlist-properties dt {font-size:13px}
+  #view-scalette #setlist-items .setlist-item {display:grid;grid-template-columns:20px minmax(0,1fr);gap:7px;padding:10px 2px}
+  #view-scalette #setlist-items .setlist-item .item-actions {grid-column:2;grid-row:2;display:flex}
+  #view-scalette #setlist-items .item-actions button {min-width:44px;min-height:42px}
+  #view-scalette #setlist-items .item-actions .base-pill {padding:0 14px;font-size:14px}
+  #view-scalette #setlist-items .item-actions button:last-child {margin-left:auto}
+  #view-scalette #setlist-total {display:none}
+  #view-scalette #open-live {flex:1}
+  #view-scalette #new-setlist,#view-scalette .setlists-heading summary {font-size:13px;padding:0 9px}
+}
+
+#view-scalette .setlist-top .setlist-file-menu summary {font-size:14px;padding:0 12px}
+#view-scalette #setlist-items .item-actions .base-pill[aria-pressed=false] {color:#465a76}
+#view-scalette #setlist-items .name strong {font-weight:625}
+#view-scalette #setlist-items .name:focus-visible {outline:2px solid #1971bc;border-radius:4px}
+#view-scalette #setlist-items .name:focus:not(:focus-visible) {outline:0}
+#view-scalette #setlist-items .name small:empty {display:none}
+@media(max-width:720px){#view-scalette:not([hidden]) {height:calc(100dvh - 54px)}}
+@media(max-height:500px){
+  #view-scalette #setlist-items,#view-scalette #add-list {min-height:120px}
+  #view-scalette .setlist-grid {min-height:310px}
+  #view-scalette:not([hidden]) {overflow-y:auto}
+}
+
+#view-scalette #add-list .add-row small.listed {font-size:13px;font-weight:600;color:#056049}
+#setlist-destination {
+  margin:auto;position:fixed;inset:0;padding:16px;border:1px solid #cad6e5;
+  background:#fff;color:#152237;border-radius:12px;
+  width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+  box-shadow:0 10px 38px #0e233a30;overflow:auto
+}
+#setlist-destination::backdrop {background:#0e203967}
+#setlist-destination header,#setlist-destination footer {display:flex;align-items:center;gap:12px}
+#setlist-destination header {justify-content:space-between;margin-bottom:16px}
+#setlist-destination h2 {margin:0;font:650 19px/1.2 'Segoe UI',sans-serif}
+#setlist-destination :is(strong,small) {display:block;overflow-wrap:anywhere;line-height:1.45}
+#setlist-destination :is(small,[role=status]) {font-size:14px;color:#465b76}
+#setlist-destination [role=status] {margin-top:7px}
+#setlist-destination :is(input,select) {display:block;width:100%;margin-top:12px;border:1px solid #bdcbdc;border-radius:8px;min-height:44px;background:white;font-size:16px;color:#17263a;padding:0 8px}
+#setlist-destination [hidden],#setlist-destination:not([open]) {display:none!important}
+#setlist-destination footer {margin-top:14px;justify-content:flex-end}
+#setlist-destination button {border:none;background:#eef3f8;color:#142541;cursor:pointer;min-height:42px;border-radius:8px;padding:0 14px;font-weight:600}
+#setlist-destination header button {font-size:22px}
+#setlist-destination button[type=submit] {background:#ffcf46;color:#152237}
+
+
+/* RC4 | The playlist is the white work area, the library uses the Brani palette. */
+#view-scalette:not([hidden]) {background:#e8eef5!important}
+#view-scalette .setlist-grid .surface {
+  --side:18px;--top:16px;
+  padding:0 var(--side) var(--top);border-color:#b6c8d9;
+}
+#view-scalette .setlist-surface .setlist-top {
+  background:linear-gradient(180deg,#cddff1,#dce9f6);
+  margin:0 calc(-1 * var(--side));padding:var(--top) var(--side) 4px;
+  border-radius:11px 11px 0 0;
+}
+#view-scalette #setlist-picker {background:#fff;border-color:#94afc6;color:#102d48}
+#view-scalette #setlist-properties {
+  background:linear-gradient(180deg,#dce9f6,#eaf2fa);
+  margin:0 calc(-1 * var(--side));padding:6px var(--side) 12px;border-bottom:1px solid #afc4d6;
+}
+#view-scalette #setlist-properties dt {color:#355269}
+#view-scalette #setlist-properties dd {color:#102d48;font-weight:700}
+#view-scalette .setlist-grid #setlist-library {
+  background:linear-gradient(175deg,#cedeee 0%,#dce8f4 16%,#e6eff8 48%,#f0f5fa 100%);
+  border-color:#afc3d6;padding-top:var(--top)
+}
+#view-scalette #setlist-library .section-caption {color:#183755;font-size:18px;line-height:1.3}
+#view-scalette #add-search {background:#fff;border-color:#a6bacf}
+#view-scalette #add-list {scrollbar-color:#92aac3 transparent}
+#view-scalette #add-list .add-row {background:transparent;border-color:#c3d4e4}
+#view-scalette #add-list .add-row:hover {background:#ffffffaf}
+#view-scalette #add-list button {background:#fff;color:#1b466d;border:1px solid #abc1d6}
+#view-scalette #add-list button:hover {background:#f5faff;border-color:#5481ad}
+#view-scalette #add-list .add-row small {color:#3c546e}
+#view-scalette #add-list .add-row small.listed {color:#225987}
+#view-scalette #setlist-items .index {color:#466384;font-weight:650;font-size:14px}
+#view-scalette #setlist-items .setlist-item:hover {background:#edf5fc}
+#view-scalette #setlist-items .name strong {font-weight:650}
+#view-scalette #setlist-items .item-actions .base-pill[aria-pressed=true] {
+  background:#d8eaff;border-color:#98bbdd;color:#144872;font-weight:650
+}
+#view-scalette #setlist-items .item-actions .base-pill[aria-pressed=false] {
+  background:#fff;border-color:#c4d1e0;color:#52637c;font-weight:500
+}
+#view-scalette .setlist-footer {border-color:#bdcedd}
+#view-scalette #setlist-sheet, #setlist-destination {
+  border-color:#aabed2;background:linear-gradient(165deg,#dbe8f6,#eff5fb 62%,#f7faff);
+}
+#view-scalette #setlist-sheet header, #setlist-destination header {
+  margin:-18px -20px 0;padding:12px 20px;
+  background:linear-gradient(175deg,#cbdff2,#dbe9f7);border-bottom:1px solid #b6cbe1
+}
+#setlist-destination header {margin:-16px -16px 16px;padding:12px 16px}
+#view-scalette #setlist-sheet label {color:#193858;font-weight:600}
+#view-scalette #setlist-sheet .gap-hint {color:#405a76}
+#view-scalette #setlist-sheet input, #setlist-destination :is(input,select) {
+  background:#fff;border-color:#99b2ca;color:#132b44;font-weight:450
+}
+#view-scalette #setlist-sheet button[data-dismiss], #setlist-destination button[type=button] {
+  background:#fff;color:#1a3e62;border:1px solid #adc1d4
+}
+#view-scalette #setlist-sheet footer {
+  margin:0 -20px -18px;padding:12px 20px;background:#fff;border-top:1px solid #c4d6e8
+}
+#view-scalette #setlist-sheet #setlist-accept {background:#ffd145;color:#192435}
+@media (max-width:1070px){#view-scalette .setlist-grid .surface{--side:12px;--top:12px}}
+@media (max-width:760px){#view-scalette .setlist-grid .surface{--side:10px;--top:10px}}

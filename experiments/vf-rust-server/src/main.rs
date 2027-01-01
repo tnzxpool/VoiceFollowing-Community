@@ -1,9 +1,11 @@
-//! Isolated, Python-free HTTP contract experiment. Never points at the live VF profile.
+//! Isolated HTTP contract experiment with an optional local Python detector. Never points at the live VF profile.
 
 #[allow(dead_code)]
 mod specialist_adapter;
 mod specialist_service;
 mod beat_map;
+#[cfg(feature="portable-prototype")]
+mod tempo_preview;
 #[cfg(all(unix,feature="portable-separation"))]
 mod mic_unix;
 mod pulse;
@@ -27,6 +29,10 @@ mod track_delete;
 mod recalculation_commit;
 #[cfg(feature = "portable-prototype")]
 mod recalculation_job;
+#[cfg(feature = "portable-separation")]
+mod complete_scan;
+#[cfg(feature = "portable-prototype")]
+mod track_peaks;
 #[cfg(all(test, windows))]
 mod specialist_durable_queue;
 #[cfg(all(test, windows))]
@@ -1328,6 +1334,8 @@ fn normalized_setlist_setting(entry: &Value, track_ids: &HashSet<String>) -> Res
     let volume = click.get("volume").map_or(Some(35), Value::as_i64).ok_or("Impostazioni click non valide")?;
     let bpm = click.get("bpm").map_or(Some(120.0), Value::as_f64).ok_or("Impostazioni click non valide")?;
     let offset = click.get("offset").map_or(Some(0.0), Value::as_f64).ok_or("Impostazioni click non valide")?;
+    let phase_trim = click.get("phaseTrimMs").map_or(Some(0), Value::as_i64)
+        .filter(|value| (-250..=250).contains(value)).ok_or("Correzione del click non valida")?;
     if !(0..=100).contains(&volume) || !bpm.is_finite() || !(40.0..=240.0).contains(&bpm) ||
         !offset.is_finite() || !(0.0..=10.0).contains(&offset) {
         return Err("Impostazioni click non valide".into());
@@ -1336,6 +1344,9 @@ fn normalized_setlist_setting(entry: &Value, track_ids: &HashSet<String>) -> Res
         "voiceLanguage":language,"click":{"enabled":enabled,"volume":volume,
             "bpm":(bpm*100.0).round()/100.0,"offset":(offset*1000.0).round()/1000.0,
             "auto":auto,"detected":detected,"continuous":continuous}});
+    if phase_trim != 0 {
+        settings["click"]["phaseTrimMs"] = json!(phase_trim);
+    }
     if click.get("doubleTime").and_then(Value::as_bool)==Some(true) && auto {
         settings["click"]["doubleTime"]=json!(true);
     }
@@ -2578,9 +2589,9 @@ fn staged_ui_asset(project: &Path, path: &str) -> Option<Response> {
     let (relative, content_type) = match path {
         "/" | "/index.html" => ("index.html", "text/html; charset=utf-8"),
         "/styles.css" | "/theme-yellow.css" | "/songs.css" | "/credits.css" |
-        "/model-download.css" => (path.trim_start_matches('/'), "text/css; charset=utf-8"),
+        "/studio-ux.css" | "/tracks-ux.css" | "/live-ux.css" | "/setlist-ux.css" | "/model-download.css" => (path.trim_start_matches('/'), "text/css; charset=utf-8"),
         "/i18n.js" | "/text-language.js" | "/beat-detector.js" | "/app.js" |
-        "/model-download.js" | "/breakout.js" | "/vendor/i18next.min.js" |
+        "/model-download.js" | "/studio-ux.js" | "/breakout.js" | "/vendor/i18next.min.js" |
         "/vf-wav-range.mjs" | "/vf-mp3-source.mjs" | "/vf-live-stretch.mjs" |
         "/vf-live-pcm-client.mjs" | "/vf-experimental-active-player.mjs" |
         "/vf-mic-worklet.js" | "/vf-active-block-mixer.mjs" |
@@ -2657,7 +2668,12 @@ fn recalculation_route(shared: &Shared, method: &str, raw_path: &str, path: &str
         let Some(song) = song.filter(|song| valid_song_id(song)) else {
             return json_response(400, json!({"error":"Brano non valido"}));
         };
-        if method == "GET" { return json_response(200, json!({"job":service.latest(&shared.project, song)})); }
+        if method == "GET" {
+            return match service.trials(&shared.project, song) {
+                Ok(snapshot) => json_response(200, snapshot),
+                Err(error) => conflict(error),
+            };
+        }
         let model = match recalculation_job::model(&data["modelId"]) {
             Ok(model) => model,
             Err(error) => return json_response(400, json!({"error":error})),
@@ -2706,6 +2722,11 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
     if shared.profile_failed.load(Ordering::Acquire) {
         return json_response(503, json!({"error":"Profilo in recupero; riavvio richiesto"}));
     }
+    // Waveform sampling owns a shorter profile read guard than the GET below.
+    #[cfg(feature = "portable-prototype")]
+    if method == "GET" && raw_path.split('?').next() == Some("/api/track-peaks") {
+        return track_peaks::route(shared, raw_path);
+    }
     let _read_guard = if method == "GET" {
         Some(shared.profile_access.read().expect("profile lock poisoned"))
     } else { None };
@@ -2714,7 +2735,7 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
     if desktop_session() && path.starts_with("/api/voice/") {
         return mic_unix::route(&shared.project,method,path,body);
     }
-    let _write_guard = if method == "POST" && !matches!(path, "/api/youtube/preview" | "/api/lyrics/retry" | "/api/lyrics/align") {
+    let _write_guard = if method == "POST" && !matches!(path, "/api/youtube/preview" | "/api/lyrics/retry" | "/api/lyrics/align" | "/api/tempo-live" | "/api/tempo-preview" | "/api/complete-scan") {
         Some(shared.profile_access.write().expect("profile lock poisoned"))
     } else { None };
     if method == "GET" {
@@ -2733,7 +2754,11 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
         ("GET", "/api/live-readiness") => {
             let inner = shared.inner.lock().expect("job state poisoned");
             let aligning = inner.lyric_alignment.try_lock().is_err();
-            let reason = if inner.recalculation_active() || inner.specialist.has_active() { "filter" }
+            #[cfg(feature = "portable-separation")]
+            let scanning = complete_scan::busy();
+            #[cfg(not(feature = "portable-separation"))]
+            let scanning = false;
+            let reason = if inner.recalculation_active() || inner.specialist.has_active() || scanning { "filter" }
                 else if inner.active.is_some() { "song" }
                 else if !inner.queue.is_empty() { "queue" }
                 else if aligning { "lyrics" }
@@ -2745,6 +2770,61 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
         ("GET", "/api/jobs") => {
             let inner = shared.inner.lock().expect("job state poisoned");
             json_response(200, json!({"jobs": public_jobs(shared, &inner)}))
+        }
+        #[cfg(feature="portable-prototype")]
+        ("POST", "/api/tempo-preview") => {
+            let id=data["songId"].as_str().unwrap_or_default();
+            let bpm=data["bpm"].as_u64().unwrap_or(0);
+            let prepared = match data.get("take").and_then(Value::as_str) {
+                Some("a") => tempo_preview::prepare_a(shared,id,bpm),
+                None | Some("b") => tempo_preview::prepare(shared,id,bpm),
+                _ => return json_response(400,json!({"error":"Anteprima non valida"})),
+            };
+            match prepared {
+                Ok(ready)=>json_response(200,ready),
+                Err(message)=>json_response(409,json!({"error":message})),
+            }
+        }
+        #[cfg(feature="portable-prototype")]
+        ("GET", "/api/tempo-preview/audio") => {
+            let id=query_value(raw_path,"songId").unwrap_or_default();
+            let bpm=query_value(raw_path,"bpm").and_then(|v|v.parse().ok()).unwrap_or(0);
+            let take=query_value(raw_path,"take").unwrap_or_default();
+            tempo_preview::audio(shared,id,bpm,take,range)
+        }
+        #[cfg(feature="portable-prototype")]
+        ("POST", "/api/tempo-live") => {
+            let id = data["songId"].as_str().unwrap_or_default();
+            let bpm = data["bpm"].as_u64().unwrap_or_default();
+            match tempo_preview::live::prepare(shared, id, bpm) {
+                Ok(ready) => json_response(200, ready),
+                Err(message) => json_response(409, json!({"error":message})),
+            }
+        }
+        #[cfg(feature="portable-prototype")]
+        ("GET", "/api/tempo-live/ready") => {
+            let id = query_value(raw_path, "songId").unwrap_or_default();
+            let bpm = query_value(raw_path, "bpm").and_then(|v| v.parse().ok()).unwrap_or_default();
+            json_response(200,json!({"ready":tempo_preview::live::ready(shared,id,bpm)}))
+        }
+        #[cfg(feature="portable-prototype")]
+        ("GET", "/api/tempo-live/status") => {
+            let id = query_value(raw_path, "songId").unwrap_or_default();
+            let bpm = query_value(raw_path, "bpm").and_then(|v| v.parse().ok());
+            json_response(200, tempo_preview::live::status(id, bpm))
+        }
+        #[cfg(feature="portable-prototype")]
+        ("GET", "/api/tempo-live/audio") => {
+            let id = query_value(raw_path, "songId").unwrap_or_default();
+            let bpm = query_value(raw_path,"bpm").and_then(|v| v.parse().ok()).unwrap_or_default();
+            let run = query_value(raw_path,"run").unwrap_or_default();
+            let track = query_value(raw_path, "track").unwrap_or_default();
+            tempo_preview::live::audio(shared, id, bpm, run, track, range)
+        }
+        ("GET", "/api/waveform") => {
+            let id = query_value(raw_path, "songId").unwrap_or_default();
+            let peaks = beat_map::waveform(shared,id).unwrap_or_default();
+            json_response(200,json!({"peaks":peaks}))
         }
         ("GET" | "POST", "/api/beat-map") => {
             let id = if method == "POST" { data["songId"].as_str() } else { query_value(raw_path, "songId") };
@@ -2786,8 +2866,20 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
                         let lyrics_ready = cfg!(all(windows,feature="portable-separation"));
                         projection["capabilities"]["lyricsAlign"] = json!(lyrics_ready);
                         projection["capabilities"]["beatMap"] = json!(beat_map::available(&shared.project, inner.beat_decoder()));
+                        #[cfg(feature="portable-prototype")]
+                        {
+                            let available = tempo_preview::available(&shared.project,inner.beat_decoder());
+                            projection["capabilities"]["trackPeaks"] = json!(portable_profile_available(shared, &inner));
+                            projection["capabilities"]["tempoPreview"] = json!(available);
+                            projection["capabilities"]["tempoLive"] = json!(available);
+                        }
                         projection["capabilities"]["trackDelete"] = json!(track_delete_available(shared, &inner));
                         projection["capabilities"]["trackRecalculate"] = json!(track_recalculation_available(shared, &inner));
+                        #[cfg(feature = "portable-separation")]
+                        {
+                            projection["capabilities"]["completeScan"] = json!(
+                                projection["capabilities"]["trackRecalculate"] == true && complete_scan::available(&shared.project));
+                        }
                         if projection["capabilities"]["trackRecalculate"] == true {
                             projection["capabilities"]["studioFilters"] = json!(vf_core::studio::FILTERS);
                             if let Ok(root)=runner_root(shared){
@@ -2808,9 +2900,9 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
                 let mut projection = json!({"experimental":true, "library":[], "trashSongs":[],
                     "separationProfiles":[], "capabilities":{"mp3Prepare":false,"mediaPrepare":false,"youtubeDirect":false,"originalImport":false,"archiveImport":false,
                         "setlistImport":false,"referenceSetlistImport":false,
-                        "trackRecalculate":false,"lyricsAlign":false,
+                        "trackRecalculate":false,"completeScan":false,"trackPeaks":false,"lyricsAlign":false,
                         "beatMap":beat_map::available(&shared.project, inner.beat_decoder())},
-                    "app":{"version":"1.1.0 RC3 r7",
+                    "app":{"version":"1.1.0 RC4",
                         "updates":{"enabled":false}}, "pendingSongs":{}, "setlists":[],
                     "selectedSetlist":null, "mixPresets":{},
                     "jobs":public_jobs(shared, &inner) });
@@ -2954,6 +3046,10 @@ fn route(shared: &Shared, method: &str, raw_path: &str, body: &[u8], range: Opti
             #[cfg(not(all(windows, feature = "portable-prototype")))]
             { json_response(501,json!({"error":"Modello disponibile soltanto nella copia portabile compatibile"})) }
         }
+        #[cfg(feature = "portable-separation")]
+        ("POST", "/api/complete-scan") => complete_scan::route(shared, &data),
+        #[cfg(feature = "portable-separation")]
+        ("GET", "/api/complete-import") => complete_scan::import(shared, raw_path),
         ("GET" | "POST", p) if p == "/api/track-recalculations" || p.starts_with("/api/track-recalculations/") => {
             #[cfg(feature = "portable-prototype")]
             { recalculation_route(shared, method, raw_path, p, &data, range) }
@@ -3478,7 +3574,8 @@ fn handle(mut stream: TcpStream, shared: Arc<Shared>, port: u16) -> Result<(), S
             .map_err(|e|e.to_string());
     }
     let pcm_request=path_only=="/api/live-pcm-capabilities" || path_only=="/api/track-pcm" || path_only.starts_with("/api/live-pcm/");
-    let specialist_request=pcm_request || path_only.starts_with("/api/voice/") || path_only=="/api/track-models" || path_only.starts_with("/api/track-splits") || path_only=="/api/portable-original"
+    let specialist_request=pcm_request || matches!(path_only, "/api/waveform" | "/api/tempo-live" | "/api/tempo-live/status" | "/api/tempo-live/ready" | "/api/tempo-live/audio") || path_only=="/api/tempo-preview" || path_only=="/api/tempo-preview/audio" || path_only.starts_with("/api/voice/") || path_only=="/api/track-models" || path_only.starts_with("/api/track-splits") || path_only=="/api/portable-original"
+        || matches!(path_only, "/api/complete-scan" | "/api/complete-import" | "/api/track-peaks")
         || path_only=="/api/lyrics/align" || path_only=="/api/track-recalculations" || path_only.starts_with("/api/track-recalculations/")
         || matches!(path_only, "/api/model-download" | "/api/model-download-profile" | "/api/model-remove" | "/api/model-import-cpu5" | "/api/model-import-cpu6" | "/api/mp3" | "/api/local-media" | "/api/transfer-import" | "/api/jobs/youtube" | "/api/youtube/preview" | "/api/lyrics/retry" | "/api/beat-map" | "/api/tracks/delete");
     let mut response = if path.len() > 4096 { json_response(414, json!({"error":"Indirizzo troppo lungo"})) }
@@ -4220,6 +4317,7 @@ mod tests {
         let project = Path::new(env!("CARGO_MANIFEST_DIR"));
         let ui_source = project.join("../../prototypes/vf-portable");
         let paths = ["index.html", "styles.css", "theme-yellow.css", "songs.css", "credits.css",
+            "studio-ux.css", "tracks-ux.css", "live-ux.css", "setlist-ux.css", "studio-ux.js",
             "model-download.css", "i18n.js", "text-language.js", "beat-detector.js", "app.js",
             "model-download.js", "breakout.js", "vf-wav-range.mjs", "vf-mp3-source.mjs",
             "vf-live-pcm-client.mjs", "vf-experimental-active-player.mjs", "vf-active-block-mixer.mjs",
@@ -4833,7 +4931,7 @@ mod tests {
             runtime: root.join(".runtime"), project: root.canonicalize().unwrap(),
             runner: None, separator: None };
         let payload = json!({"title":"Prova dinamica","songIds":[id,id],
-            "settings":[{"speed":1.1,"levels":{"strings":70},"click":{"enabled":true,"bpm":90}},
+            "settings":[{"speed":1.1,"levels":{"strings":70},"click":{"enabled":true,"bpm":90,"phaseTrimMs":-30}},
                 {"speed":0.9,"levels":{"strings":20,"piano":42},"key":2}]}).to_string();
         let saved = route(&shared, "POST", "/api/setlists", payload.as_bytes(), None);
         assert_eq!(saved.code, 200, "{}", String::from_utf8_lossy(&saved.body));
@@ -4841,6 +4939,11 @@ mod tests {
         assert_eq!(record["songIds"].as_array().unwrap().len(), 2);
         assert_eq!(record["settings"][0]["levels"]["strings"], 70);
         assert_eq!(record["settings"][1]["levels"]["strings"], 20);
+        assert_eq!(record["settings"][0]["click"]["phaseTrimMs"], -30);
+        assert!(record["settings"][1]["click"].get("phaseTrimMs").is_none());
+        for invalid in [json!(-251), json!(251), json!(4.5), json!("30")] {
+            assert!(normalized_setlist_setting(&json!({"click":{"phaseTrimMs":invalid}}), &HashSet::new()).is_err());
+        }
         let mut state = read_profile_state(&shared.project).unwrap();
         state["mixPresets"] = json!({(id):{"bass":57}});
         state["setlists"][0]["settings"][0]["levels"]["removed"] = json!(75);
@@ -4917,6 +5020,7 @@ mod tests {
         let state = route(&shared, "GET", "/api/state", b"", None);
         let state: Value = serde_json::from_slice(&state.body).unwrap();
         assert_eq!(state["setlists"][0]["settings"][0]["click"]["bpm"], 90.0);
+        assert_eq!(state["setlists"][0]["settings"][0]["click"]["phaseTrimMs"], -30);
         assert_eq!(state["setlists"][0]["settings"][1]["key"], 2);
         let original = fs::read(shared.project.join("data/state.json")).unwrap();
         let bad = json!({"title":"No","songIds":[id],"settings":[{"levels":{"ghost":70}}]}).to_string();

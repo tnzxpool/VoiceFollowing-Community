@@ -1,0 +1,396 @@
+/* Brani · tracks in the song, editing only in the requested dialog. */
+#view-songs #song-detail .vfBar.vfTrackHead:not(:has(.vfEnter:not([hidden]))) {display:none!important}
+#view-songs #song-detail .vfBar.vfTrackHead .vfEnter[hidden],
+#view-songs #song-detail .track-inspector-list .track-row-actions>button[hidden] {display:none!important}
+#view-songs #song-detail .vfBar.vfTrackHead .vfEnter:not([hidden]) {
+  color:#182333!important;background:#ffcf46!important;min-height:36px;border-radius:6px;padding:0 12px
+}
+#view-songs #song-detail .track-inspector-list {container:tracks / inline-size}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] {
+  display:grid;grid-template-columns:auto minmax(105px,1fr) minmax(0,2fr) auto;gap:10px;
+  min-height:46px;padding:4px 6px;border-bottom:1px solid #e8edf2;background:#fff
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row].vfHearing {background:#fff7d9}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row]>strong {
+  font-size:15px;line-height:1.2;font-weight:600;color:#182333;overflow-wrap:anywhere;width:auto;
+  display:block;overflow:visible;white-space:normal;grid-area:1/2/2/3
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .track-row-actions {
+  display:contents
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .button.vfListenTrack {
+  background:#edf2f7!important;color:#24374a!important;border-radius:50%!important;
+  width:36px;height:36px;flex-shrink:0;min-height:36px;grid-area:1/1/2/2
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .button.vfListenTrack:is(:hover,[aria-pressed=true]) {
+  color:#182333!important;background:#ffcf46!important
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .vfScrub {
+  display:none;align-items:center;gap:6px;min-width:0;grid-area:1/3/2/4
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .vfScrub>span {
+  font-size:13px;font-variant-numeric:tabular-nums;color:#53647b;min-width:34px;text-align:right
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .vfScrub>input {
+  accent-color:#425a72;width:100%;min-width:0;height:30px;cursor:pointer;margin:0
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .button.vfEditTrack {
+  grid-area:1/4/2/5;background:white!important;color:#233850!important;border:1px solid #ccd5e0!important;
+  border-radius:6px!important;padding:0 12px!important;font-size:14px;min-height:36px;height:36px;box-shadow:none
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row] .button.vfEditTrack:hover {
+  background:#f3f6fa!important;border-color:#95a5b8!important
+}
+#view-songs #song-detail .track-inspector-list>div[data-vf-row].vfCurrent .vfScrub {display:flex}
+#view-songs:has(.track-inspector[open]:not([hidden]) .vfCurrent .vfScrub) #track-preview-bar {display:none!important}
+@container tracks (max-width: 425px){
+  #view-songs #song-detail .track-inspector-list>div[data-vf-row] {grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px}
+  #view-songs #song-detail .track-inspector-list>div[data-vf-row] .button.vfEditTrack {grid-area:1/3/2/4}
+  #view-songs #song-detail .track-inspector-list>div[data-vf-row] .vfScrub {grid-area:2/1/3/4}
+}
+@media (pointer:coarse),(max-width:610px){
+  #view-songs #song-detail .track-inspector-list>div[data-vf-row] .button:is(.vfEditTrack,.vfListenTrack) {min-height:44px;min-width:44px}
+  #view-songs #song-detail .track-inspector-list>div[data-vf-row] {padding-block:3px}
+}
+
+/* One transport for the isolated track and its temporary candidate. */
+dialog#vfDesk.vfTrackTools {
+  --ink:#182333;--muted:#53647b;--stroke:#dce2e9;--gold:#ffcf46;
+  background:#fff;color:var(--ink);width:min(690px,96vw);max-width:96vw;
+  max-height:95vh;max-height:95dvh;padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;
+  border-radius:12px;border:1px solid var(--stroke);box-shadow:0 18px 65px #11213935;
+  font:15px/1.35 "Segoe UI",sans-serif;text-align:left;color-scheme:light
+}
+dialog#vfDesk.vfTrackTools::backdrop {background:#10223875}
+dialog#vfDesk.vfTrackTools * {box-sizing:border-box;min-width:0}
+dialog#vfDesk.vfTrackTools [hidden] {display:none!important}
+dialog#vfDesk.vfTrackTools :is(button,select) {
+  min-height:40px;height:auto;padding:7px 12px;margin:0;cursor:pointer;
+  background:#fff;color:var(--ink);border:1px solid #cbd4df;box-shadow:none;
+  font:600 14px/1.26 "Segoe UI",sans-serif;white-space:normal;text-align:center;border-radius:6px!important
+}
+dialog#vfDesk.vfTrackTools select {padding-right:6px;max-width:100%;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+dialog#vfDesk.vfTrackTools :is(button,select):hover:not(:disabled) {background:#f1f5f9;border-color:#98aabf}
+dialog#vfDesk.vfTrackTools :is(button,select):disabled {cursor:default;opacity:.5}
+dialog#vfDesk.vfTrackTools :focus-visible {outline:3px solid #2674bd;outline-offset:2px}
+dialog#vfDesk.vfTrackTools .dtHead {
+  display:flex;align-items:center;gap:8px;padding:13px 20px;position:sticky;top:0;z-index:2;
+  background:#fff;border-bottom:1px solid var(--stroke)
+}
+dialog#vfDesk.vfTrackTools .dtHead>div {flex:1}
+dialog#vfDesk.vfTrackTools .dtHead strong {font-size:19px;color:var(--ink)}
+dialog#vfDesk.vfTrackTools .dtHead span {
+  display:block;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+dialog#vfDesk.vfTrackTools .dtHead button {font-size:18px;width:40px;flex-shrink:0;padding:0}
+dialog#vfDesk.vfTrackTools #leaveDesk {font-size:27px;font-weight:400;border-color:transparent;background:#eef2f6}
+dialog#vfDesk.vfTrackTools #leaveDesk:hover {background:#dce2e9}
+dialog#vfDesk.vfTrackTools .dtBody {padding:16px 20px 12px}
+dialog#vfDesk.vfTrackTools .dtTransport {
+  display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(95px,auto) auto auto;
+  align-items:center;gap:8px
+}
+dialog#vfDesk.vfTrackTools #deskTrack {font-size:16px}
+dialog#vfDesk.vfTrackTools #toZero {padding:0}
+dialog#vfDesk.vfTrackTools #deskPlay {background:var(--gold)!important;color:var(--ink)!important}
+dialog#vfDesk.vfTrackTools .dtClock {font-size:14px;font-variant-numeric:tabular-nums;color:#41536a;text-align:center}
+dialog#vfDesk.vfTrackTools #deskLoop[aria-pressed=true] {background:#fff4cb;color:#573900;border-color:#d6a006}
+dialog#vfDesk.vfTrackTools .dtWave {
+  height:clamp(48px,10vh,84px);position:relative;margin:12px 0 16px;
+  background:linear-gradient(to right,#ffe694 0 var(--pos),#eff3f7 var(--pos) 100%);
+  border:1px solid var(--stroke);border-radius:6px
+}
+dialog#vfDesk.vfTrackTools .dtWave::before {
+  content:"";position:absolute;inset:50% 0 auto;height:1px;background:#a5b3c2;pointer-events:none
+}
+dialog#vfDesk.vfTrackTools .dtWave canvas {
+  display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none;background:transparent
+}
+dialog#vfDesk.vfTrackTools .dtWave input {
+  appearance:none;-webkit-appearance:none;display:block;width:100%;height:100%;
+  position:absolute;inset:0;margin:0;padding:0;border:0;background:transparent;cursor:pointer
+}
+dialog#vfDesk.vfTrackTools .dtWave input::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;width:4px;height:clamp(46px,calc(10vh - 2px),82px);
+  border-radius:2px;background:#152947
+}
+dialog#vfDesk.vfTrackTools .dtWave input::-moz-range-thumb {width:4px;height:100%;border:0;background:#152947}
+dialog#vfDesk.vfTrackTools #deskActions,
+dialog#vfDesk.vfTrackTools #deskResult {
+  display:grid;grid-template-columns:1fr;gap:11px;padding:0;margin:0;
+  color:var(--ink);font:15px/1.35 "Segoe UI",sans-serif
+}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes,
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions {
+  display:flex;gap:4px;background:#edf2f7;padding:4px;border-radius:8px
+}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes:empty {display:none}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes button,
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions button {
+  flex:1;background:transparent;border:1px solid transparent;color:#43546b;
+  min-height:38px;padding:5px 8px;margin:0;width:auto
+}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes button[aria-pressed=true],
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions button[aria-pressed=true] {
+  background:white;color:#182333;box-shadow:0 1px 3px #16283a16;border-color:#cdd7e3
+}
+dialog#vfDesk.vfTrackTools .dtHint {color:#465871;font-size:14px;text-wrap:pretty}
+dialog#vfDesk.vfTrackTools .dtConfig {display:flex;gap:14px}
+dialog#vfDesk.vfTrackTools .dtConfig:empty {display:none}
+dialog#vfDesk.vfTrackTools .dtConfig label {
+  flex:1;display:grid;grid-template-columns:1fr;gap:3px;color:#465871;font-size:13px;font-weight:600
+}
+dialog#vfDesk.vfTrackTools :is(.dtStart,.dtCompareLabel,.dtFoot,.dtDecide) {
+  display:flex;justify-content:space-between;align-items:center;gap:8px
+}
+dialog#vfDesk.vfTrackTools .dtModel {color:var(--muted);font-size:14px}
+dialog#vfDesk.vfTrackTools .dtUnavailable {color:#993435;font-size:14px}
+dialog#vfDesk.vfTrackTools .dtEstimate {font-size:13px;color:#7a541b}
+dialog#vfDesk.vfTrackTools .dtCompareLabel {font-size:16px;font-weight:600}
+dialog#vfDesk.vfTrackTools .dtDecide {justify-content:flex-end;flex-wrap:wrap}
+dialog#vfDesk.vfTrackTools .dtPicks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+dialog#vfDesk.vfTrackTools .dtPicks label {
+  display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px;color:#182333;
+  cursor:pointer;background:#f4f7fa;padding:4px 8px;border-radius:4px
+}
+dialog#vfDesk.vfTrackTools .dtPicks input {width:18px;height:18px;accent-color:#24374a;margin:0}
+dialog#vfDesk.vfTrackTools #deskActions button.dtPrimary,
+dialog#vfDesk.vfTrackTools #deskResult button.dtPrimary {
+  width:auto;flex-shrink:0;background:#ffcf46;border:1px solid transparent;color:#182333;
+  min-height:42px;padding:9px 16px;margin:0;text-align:center
+}
+dialog#vfDesk.vfTrackTools #deskActions button.dtPrimary:hover:not(:disabled),
+dialog#vfDesk.vfTrackTools #deskResult button.dtPrimary:hover:not(:disabled) {
+  background:#ffdf75;color:#182333;border-color:#ddae2e
+}
+dialog#vfDesk.vfTrackTools #deskResult button {margin:0}
+dialog#vfDesk.vfTrackTools #deskResult #deskStop {justify-self:start}
+dialog#vfDesk.vfTrackTools #deskFeedback:not(:empty) {margin-top:10px;color:#963b32;font-size:14px;overflow-wrap:anywhere}
+dialog#vfDesk.vfTrackTools #deskFeedback button {margin-left:8px}
+dialog#vfDesk.vfTrackTools .dtFoot {border-top:1px solid var(--stroke);margin-top:13px;padding-top:6px}
+dialog#vfDesk.vfTrackTools .dtFoot button {background:transparent;color:#425a72;min-height:35px;border:0;padding:4px}
+dialog#vfDesk.vfTrackTools #deskRemove {color:#9e333d;margin-left:auto}
+dialog#vfDesk.vfTrackTools #deskResult :is(.vfWork,.vfTime,.vfWork strong) {color:#2c425c;background:#f4f7fa}
+@media (max-width:610px){
+  dialog#vfDesk.vfTrackTools .dtHead {padding:9px 12px}
+  dialog#vfDesk.vfTrackTools .dtBody {padding:12px}
+  dialog#vfDesk.vfTrackTools .dtTransport {grid-template-columns:40px minmax(86px,1fr) auto auto;gap:6px}
+  dialog#vfDesk.vfTrackTools #deskTrack {grid-column:1/-1}
+  dialog#vfDesk.vfTrackTools :is(button,select) {min-height:42px;padding:6px;font-size:14px}
+  dialog#vfDesk.vfTrackTools .dtWave {height:55px;margin:10px 0}
+  dialog#vfDesk.vfTrackTools .dtWave input::-webkit-slider-thumb {height:53px}
+  dialog#vfDesk.vfTrackTools #deskActions .dtModes button {min-height:42px;padding:5px}
+  dialog#vfDesk.vfTrackTools .dtModes button:last-child {flex-grow:1.5}
+  dialog#vfDesk.vfTrackTools .dtConfig {gap:7px}
+  dialog#vfDesk.vfTrackTools .dtClock {font-size:13px}
+  dialog#vfDesk.vfTrackTools #deskActions button.dtPrimary {max-width:48%;padding:7px 10px}
+  dialog#vfDesk.vfTrackTools #deskResult .dtDecide button {flex:1 1 auto;padding:7px}
+}
+@media (max-width:395px){
+  dialog#vfDesk.vfTrackTools .dtTransport {grid-template-columns:40px 1fr auto}
+  dialog#vfDesk.vfTrackTools #deskTrack {grid-column:1/3}
+  dialog#vfDesk.vfTrackTools .dtClock {grid-area:1/3/2/4}
+  dialog#vfDesk.vfTrackTools .dtPicks {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:690px) and (max-width:610px){
+  /* The listening tip already appears before opening multi-select. Keep the decision visible. */
+  dialog#vfDesk.vfTrackTools #deskResult:has(.dtPicks) .dtHint {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+  }
+}
+@media (max-height:600px){
+  dialog#vfDesk.vfTrackTools .dtHead {padding:6px 12px}
+  dialog#vfDesk.vfTrackTools .dtBody {padding:8px 12px}
+  dialog#vfDesk.vfTrackTools :is(#deskActions,#deskResult) {gap:7px}
+  dialog#vfDesk.vfTrackTools .dtWave {height:38px;margin:8px 0}
+  dialog#vfDesk.vfTrackTools .dtWave input::-webkit-slider-thumb {height:36px}
+  dialog#vfDesk.vfTrackTools .dtFoot {margin-top:8px}
+}
+
+/* An audition uses the original row's seek control, even on a narrow phone. */
+#view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) {
+  grid-template-columns:auto minmax(100px,1fr) minmax(0,2fr) auto;
+  align-items:center;row-gap:0
+}
+#view-songs #song-detail .track-inspector-list .vfTrials {
+  grid-area:1/3/2/4;display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0
+}
+#view-songs #song-detail .track-inspector-list button.vfTake {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1;
+  background:#e9f4f3;color:#075d56;min-width:78px;min-height:34px;
+  padding:0 12px;width:auto;height:auto;border:1px solid #bfddd9;border-radius:20px;
+  font-size:14px;font-weight:600;white-space:normal;box-shadow:none
+}
+#view-songs #song-detail .track-inspector-list button.vfTake>span:first-child {font-size:11px;width:12px}
+#view-songs #song-detail .track-inspector-list button.vfTake:is(:hover,.is-cued) {border-color:#117668}
+#view-songs #song-detail .track-inspector-list button.vfTake[aria-pressed=true] {background:#075d56;color:white}
+#view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) .vfScrub {
+  grid-area:2/2/3/-1;padding-right:4px
+}
+@container tracks (max-width:510px) {
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) {
+    grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 6px;padding-inline:0
+  }
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) .button.vfEditTrack {grid-area:1/4/2/5;padding-inline:7px!important}
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) .vfScrub {grid-area:2/1/3/-1}
+  #view-songs #song-detail .track-inspector-list button.vfTake {min-width:0;padding:0 8px;gap:4px;font-size:13px}
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials>:nth-child(2)) .vfTrials {grid-area:2/2/3/-1}
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials>:nth-child(2)) .vfScrub {grid-area:3/1/4/-1}
+}
+@container tracks (max-width:305px){
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) .vfTrials {grid-area:2/2/3/-1}
+  #view-songs #song-detail .track-inspector-list:where(:not(.vfColorLanes))>div[data-vf-row]:has(.vfTrials) .vfScrub {grid-area:3/1/4/-1}
+}
+@media (pointer:coarse),(max-width:610px){
+  #view-songs #song-detail .track-inspector-list button.vfTake {min-height:42px}
+}
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions {flex-wrap:wrap}
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions button {flex:1 1 98px}
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions button[data-desk-listen=trial][aria-pressed=true] {background:#075d56;color:white}
+dialog#vfDesk.vfTrackTools #deskResult .dtAddTake {margin-right:auto}
+
+/* An already authorised download should never take keyboard focus. */
+.vfGate.vfAutoLoad {
+  position:fixed;inset:auto 12px 12px auto;z-index:10005;box-sizing:border-box;
+  width:min(342px,calc(100vw - 24px));max-width:none;margin:0;
+  background:#fff;border:1px solid #d5dadf;border-radius:12px;
+  color:#112139;padding:10px 49px 9px 13px;box-shadow:0 4px 20px #13223928
+}
+.vfGate.vfAutoLoad::backdrop{background:transparent;pointer-events:none}
+.vfGate.vfAutoLoad :is(strong,.vf-cancel-hint){display:none}
+.vfGate.vfAutoLoad .vf-download-hint:not([hidden]){display:block;color:#9e1e32;font:600 14px/1.3 "Segoe UI",sans-serif;margin:0}
+.vfGate.vfAutoLoad p.deskWaiting{font-size:14px;line-height:1.35;color:#14233b;padding:0;margin:2px 0 0}
+.vfGate.vfAutoLoad progress{display:block;height:7px;margin:5px 0 0;accent-color:#c63c44}
+.vfGate.vfAutoLoad button.button {position:absolute;inset:calc(50% - 20px) 5px auto auto;
+  width:40px;height:40px;min-width:40px;padding:0;border:0;background:#f1f3f5;
+  color:#19283e;font-size:23px;border-radius:50%}
+
+/* Brani. Each envelope and its play button share an instrument colour. */
+#view-songs #song-detail .track-inspector-list.vfColorLanes>div[data-vf-row] {
+  --stem:#b7c8f3;
+  display:grid;grid-template-columns:36px 77px minmax(100px,1fr) 106px auto;
+  align-items:center;column-gap:10px;row-gap:4px;padding-block:6px;min-height:54px
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row].vfHearing {
+  background:color-mix(in srgb,var(--stem) 14%,white)
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .button.vfListenTrack {
+  background:color-mix(in srgb,var(--stem) 50%,white)!important;color:#142135!important;
+  border:0!important;grid-area:1/1/2/2;box-shadow:none
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .button.vfListenTrack:is(:hover,[aria-pressed=true]){
+  background:var(--stem)!important;color:#101a28!important
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .button.vfEditTrack {grid-area:1/5/2/6}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] :is(.vfComplete,.vfTrials) {
+  grid-area:1/4/2/5;justify-content:center;justify-self:center;max-width:100%
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfComplete {
+  color:#164e3f;background:#e6f6ed;border:1px solid #a9d8bd;border-radius:20px;box-shadow:none;
+  font:600 14px/1.1 'Segoe UI',sans-serif;min-height:35px;padding:4px 12px;cursor:pointer;margin:0
+}
+#view-songs #song-detail .vfColorLanes .vfComplete:disabled {opacity:.85;cursor:progress}
+#view-songs #song-detail .vfColorLanes .vfComplete:hover {background:#d8f3e5}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row]:has(.vfTrials) .vfComplete {display:none!important}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfTrials:has(>:nth-child(2)) {
+  grid-area:2/2/3/-1;justify-self:start;justify-content:flex-start
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfTake[data-take-role=violin] {
+  background:#fff0df;color:#6d3513;border-color:#ffc28e
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfTake[data-take-role=violin][aria-pressed=true] {
+  background:#ffb670;color:#392008
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfScrub {
+  grid-area:1/3/2/4;padding:0;min-width:0
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfScrub.vfMiniWave {
+  height:40px;position:relative;display:block;isolation:isolate;border-radius:6px;background:#1a293b
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfMiniWave canvas,
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfMiniWave input {
+  position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px;box-sizing:border-box
+}
+#view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfMiniWave input {
+  appearance:none;-webkit-appearance:none;box-shadow:none;padding:0;
+  background:linear-gradient(to right,#07121e28 var(--head),transparent var(--head))
+}
+#view-songs #song-detail .vfColorLanes .vfMiniWave input::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;width:2px;height:40px;background:#fff;box-shadow:0 0 2px #000
+}
+#view-songs #song-detail .vfColorLanes .vfMiniWave input::-moz-range-thumb {
+  width:2px;height:40px;border:0;background:#fff
+}
+#view-songs #song-detail .vfColorLanes .vfMiniWave input:focus-visible {outline:3px solid #1460c9;outline-offset:2px}
+#view-songs #song-detail .vfColorLanes .vfMiniWave>span {
+  display:none;position:absolute;right:3px;top:2px;pointer-events:none;background:#142134ee;
+  color:#fff!important;padding:1px 3px;border-radius:3px
+}
+#view-songs #song-detail .vfColorLanes .vfMiniWave:is(:hover,:focus-within)>span,
+#view-songs #song-detail .vfColorLanes .vfCurrent .vfMiniWave>span {display:block}
+dialog#vfDesk.vfTrackTools.vfColoredEditor .dtWave {background:#1a293b}
+dialog#vfDesk.vfTrackTools.vfColoredEditor .dtWave input::-webkit-slider-thumb {background:#fff}
+dialog#vfDesk.vfTrackTools.vfColoredEditor .dtWave input::-moz-range-thumb {background:#fff}
+@container tracks (max-width:600px){
+  #view-songs #song-detail .track-inspector-list.vfColorLanes>div[data-vf-row] {
+    grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 7px;padding-inline:0
+  }
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] :is(.vfComplete,.vfTrials) {grid-area:1/3/2/4}
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfTrials:has(>:nth-child(2)) {grid-area:3/1/4/-1}
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .button.vfEditTrack {grid-area:1/4/2/5;padding-inline:7px!important}
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfScrub {grid-area:2/1/3/-1}
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfScrub.vfMiniWave {height:35px;overflow:hidden}
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfComplete {min-height:42px}
+}
+@container tracks (max-width:295px){
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] :is(.vfComplete,.vfTrials) {grid-area:3/1/4/-1;justify-self:start}
+}
+
+/* Compact touch layout retains a 44px play & seek target. */
+@container tracks (min-width:315px) and (max-width:600px){
+  #view-songs #song-detail .track-inspector-list.vfColorLanes>div[data-vf-row] {
+    grid-template-columns:44px 65px minmax(0,1fr) auto;column-gap:6px;row-gap:2px;
+    min-height:50px;padding:3px 0
+  }
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfScrub {
+    grid-area:1/3/2/4
+  }
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfScrub.vfMiniWave {
+    height:40px;overflow:visible
+  }
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfMiniWave input {height:44px;top:-2px}
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] :is(.vfComplete,.vfTrials),
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row] .vfTrials:has(>:nth-child(2)) {
+    grid-area:2/2/3/-1;justify-self:start;justify-content:flex-start
+  }
+  #view-songs #song-detail .vfColorLanes>div[data-vf-row]>strong {font-size:14px}
+}
+#view-songs #song-detail .track-inspector-list.vfColorLanes>div[data-vf-row] .vfMiniWave>span {
+  font:600 12px/1.3 "Segoe UI",sans-serif;text-align:center;min-width:0
+}
+#view-songs #song-detail:has(.vfColorLanes) .vfTrackHead .vfEnter {margin-bottom:0}
+#view-songs #song-detail:has(.vfColorLanes) [data-vf-work-song]:not([hidden]) .vfWork {
+  margin:2px 0 5px;padding:0;gap:3px
+}
+
+
+/* RC4 | Fixed roles for the transport, the comparison and its actions. */
+dialog#vfDesk.vfTrackTools {
+  --stroke:#b3c9df;--muted:#354f69;background:#f6f9fd;
+}
+dialog#vfDesk.vfTrackTools .dtHead {background:linear-gradient(112deg,#cedff0,#e6f0fa);border-bottom-color:#b1c7dc}
+dialog#vfDesk.vfTrackTools .dtHead :is(#leaveDesk,#deskHelp) {background:white;color:#243d59;border:1px solid #a9bed4}
+dialog#vfDesk.vfTrackTools .dtBody {background:linear-gradient(#e7f0fa,#f5f9fe 52%,#fff)}
+dialog#vfDesk.vfTrackTools :is(button,select){border-color:#b2c7dc}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes,
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions {
+  background:#d5e5f5; box-shadow:inset 0 0 0 1px #b4cbe0;
+}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes button,
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions button {color:#24405e}
+dialog#vfDesk.vfTrackTools #deskActions .dtModes button[aria-pressed=true],
+dialog#vfDesk.vfTrackTools #deskResult .dtVersions button[aria-pressed=true] {
+  background:white; color:#122e51; border-color:#90accb; box-shadow:inset 0 -3px #f4bf27
+}
+dialog#vfDesk.vfTrackTools .dtDecide {border-top:1px solid #c9d9e8;padding-top:10px}
+dialog#vfDesk.vfTrackTools #deskResult .dtDecide button.dtPrimary {background:#ffd145;color:#162338}

@@ -18,6 +18,10 @@ const ROLES: &[(&str, &str)] = &[
     ("woodwind","Legni"),
     ("brass","Ottoni"),
     ("violin","Violino"),
+    ("harmonica","Armonica"),
+    ("organ","Organo"),
+    ("accordion","Fisarmonica"),
+    ("synth","Sintetizzatore"),
     ("viola","Viola"),
     ("cello","Violoncello"),
     ("doublebass","Contrabbasso"),
@@ -58,6 +62,19 @@ fn mp3_frames(file: &File) -> Result<u64, String> {
         return Err("Per sostituire le tracce serve un MP3 allineato a 44,1 kHz".into());
     }
     Ok(frames)
+}
+
+// Inputs may also be older library WAV files. Always measure decoded samples
+// from the protected handle; legacy catalogues may only store rounded seconds.
+pub(super) fn source_frames(path: &Path, file: &File) -> Result<u64, String> {
+    if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("mp3")) {
+        return mp3_frames(file);
+    }
+    if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("wav")) {
+        let frames = vf_core::wav::inspect(&mut file.try_clone().map_err(fail)?)?.frames;
+        if frames > 0 { return Ok(frames); }
+    }
+    Err("Serve un file MP3 o WAV PCM16 stereo a 44,1 kHz".into())
 }
 
 fn stream_digest(from: &mut File, to: &mut impl Write) -> Result<String, String> {
@@ -158,15 +175,15 @@ fn publish(root:&Path,lock:&ProgrammaLock,job_id:&str,origin:&str,song_id:&str,
     let stem_root = root.join("StemBatch");
     let source = vf_domain_rs::resolve_song(&root, &stem_root, song_id).map_err(fail)?
         .ok_or("Brano non disponibile")?;
-    if source.public["available"] != true ||
-        !source.audio.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("mp3")) {
+    if source.public["available"] != true {
         return Err("La sorgente originale del brano è cambiata".into());
     }
     let mut original = specialist_commit::open(&root, &source.audio)?;
+    let frames = source_frames(&source.audio, &original)?;
     let actual_digest = if let Some(role) = source_role {
         let (_, path) = source.tracks.iter().find(|(id,_)| id==role).ok_or("Traccia sorgente non disponibile")?;
         let mut stem = specialist_commit::open(&root, path)?;
-        if mp3_frames(&stem)? != mp3_frames(&original)? {
+        if source_frames(path, &stem)? != frames {
             return Err("La traccia scelta non è allineata al brano".into());
         }
         stem.seek(SeekFrom::Start(0)).map_err(fail)?;
@@ -175,8 +192,6 @@ fn publish(root:&Path,lock:&ProgrammaLock,job_id:&str,origin:&str,song_id:&str,
     if actual_digest != source_digest {
         return Err("La sorgente originale del brano è cambiata".into());
     }
-    original.seek(SeekFrom::Start(0)).map_err(fail)?;
-    let frames = mp3_frames(&original)?;
     let allowed = stem_root.join("collections").join(format!("local-recalc-{origin}"));
     let mut chosen = BTreeMap::new();
     for (role, path) in candidates {
@@ -209,13 +224,10 @@ fn publish(root:&Path,lock:&ProgrammaLock,job_id:&str,origin:&str,song_id:&str,
         .flat_map(|entry| entry["outputTrackIds"].as_array().into_iter().flatten())
         .filter_map(Value::as_str).collect::<BTreeSet<_>>();
     for (role, path) in source.tracks.iter().filter(|(role,_)| !selection.contains(role.as_str())) {
-        if !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("mp3")) {
-            return Err("Una delle tracce da conservare non è in MP3".into());
-        }
         let tolerance = if specialist_ids.contains(role.as_str()) {
             crate::specialist_service::SPECIALIST_TAIL_FRAMES
         } else { 0 };
-        if mp3_frames(&specialist_commit::open(&root, path)?)?.abs_diff(frames) > tolerance {
+        if source_frames(path, &specialist_commit::open(&root, path)?)?.abs_diff(frames) > tolerance {
             return Err("Una traccia da conservare non è allineata al mix del brano".into());
         }
     }
@@ -337,6 +349,55 @@ mod tests {
         let digest = specialist_commit::file_hash(&root,&media.join("audio.mp3").canonicalize().unwrap()).unwrap();
         let lock = ProgrammaLock::acquire(&root).unwrap();
         (root,lock,candidates,digest)
+    }
+
+    fn wav(frames: u32) -> Vec<u8> {
+        let bytes = frames * 4;
+        let mut content = Vec::new();
+        content.extend(b"RIFF");
+        content.extend((bytes + 36).to_le_bytes());
+        content.extend(b"WAVEfmt ");
+        content.extend(16u32.to_le_bytes());
+        content.extend(1u16.to_le_bytes());
+        content.extend(2u16.to_le_bytes());
+        content.extend(44100u32.to_le_bytes());
+        content.extend(176400u32.to_le_bytes());
+        content.extend(4u16.to_le_bytes());
+        content.extend(16u16.to_le_bytes());
+        content.extend(b"data");
+        content.extend(bytes.to_le_bytes());
+        content.resize(44 + bytes as usize, 0);
+        content
+    }
+
+    #[test]
+    fn accepts_only_sample_aligned_wav_sources_and_preserves_original_files() {
+        let (root,lock,candidates,_)=fixture();
+        let media = root.join("data/imported-songs").join(SONG);
+        let frames = mp3_frames(&File::open(&candidates[0].1).unwrap()).unwrap() as u32;
+        let original = wav(frames);
+        for role in ["audio","bass","drums","vocals","other"] {
+            fs::write(media.join(format!("{role}.wav")), &original).unwrap();
+        }
+        let catalog = root.join("data/catalog.json");
+        let text = fs::read_to_string(&catalog).unwrap().replace("mp3","wav");
+        fs::write(&catalog, text).unwrap();
+        let other = media.join("other.wav").canonicalize().unwrap();
+        let digest = specialist_commit::file_hash(&root,&other).unwrap();
+        let selection = ["bass".to_owned()];
+        let drums = media.join("drums.wav");
+        fs::write(&drums,wav(frames-1)).unwrap();
+        assert!(accept(&root,&lock,JOB,SONG,&digest,&candidates,&selection,Some("other")).is_err());
+        fs::write(&drums,&original).unwrap();
+        let result=accept(&root,&lock,JOB,SONG,&digest,&candidates,&selection,Some("other")).unwrap();
+        assert_eq!(result["outputTrackIds"],json!(["bass"]));
+        for role in ["audio","bass","drums","vocals","other"] {
+            assert_eq!(fs::read(media.join(format!("{role}.wav"))).unwrap(),original);
+        }
+        let after=specialist_commit::read_json(&root,&catalog,CATALOG_MAX).unwrap();
+        assert_eq!(after["songs"][0]["tracks"][0]["format"],"mp3");
+        assert_eq!(after["songs"][0]["tracks"][1]["format"],"wav");
+        assert_eq!(after["songs"][0]["audioFormat"],"wav");
     }
 
     #[test]

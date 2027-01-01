@@ -25,7 +25,7 @@
     NSError *err=nil;
     NSURL *base=[fm URLForDirectory:NSApplicationSupportDirectory inDomain:NSUserDomainMask appropriateForURL:nil create:YES error:&err];
     if(!base){[self fail:err.localizedDescription];return;}
-    NSURL *dir=[base URLByAppendingPathComponent:@"VoiceFollowing/Studio-1.1.0-RC3-r9"];
+    NSURL *dir=[base URLByAppendingPathComponent:@"VoiceFollowing/Studio-1.1.0-RC4"];
     if(![fm fileExistsAtPath:dir.path]) {
         NSURL *temp=[dir.URLByDeletingLastPathComponent URLByAppendingPathComponent:NSUUID.UUID.UUIDString];
         NSURL *payload=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"Studio"];

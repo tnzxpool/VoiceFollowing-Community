@@ -588,3 +588,22 @@ body.live-mode #view-live{
 @media(max-width:899px) and (min-height:720px) and (orientation:portrait){
  #view-live.mix-open #stage-side{height:clamp(252px,32dvh,310px)}
 }
+#view-songs .song-edit-sections{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#view-songs .song-tempo-card{border:1px solid #dfe4ea;border-radius:12px;padding:14px;margin:12px 0 18px;background:#fff;color:#152033}
+#view-songs .song-tempo-card h3{margin:0 0 10px;font-size:16px}
+#view-songs .song-tempo-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#view-songs .song-tempo-modes button{min-height:60px;text-align:left;white-space:normal}
+#view-songs .song-tempo-modes small{display:block;font-weight:400;margin-top:3px;white-space:normal}
+#view-songs .song-tempo-modes [aria-pressed=true]{background:#ffdf62;border-color:#ad8900;color:#131d2b}
+#view-songs .song-tempo-bpm{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:650}
+#view-songs .song-tempo-bpm input{width:7em;min-height:36px;border:1px solid #b5c3d6;border-radius:6px;padding:6px 8px}
+#view-songs .song-tempo-card audio{width:100%;margin-top:5px}
+#view-songs .song-tempo-status{margin:8px 0;color:#394a63;font-size:13px}
+#view-songs .song-list-options{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 0 10px;font-size:.81rem}
+#view-songs .song-list-options select{padding:5px 8px;border:1px solid #b8c5d4;border-radius:6px;background:#fff;color:#162031}
+.setlist-properties{display:flex;gap:18px;flex-wrap:wrap;padding:9px 0;margin:6px 0;border-bottom:1px solid #dfe4ea}
+.setlist-properties[hidden]{display:none}
+.setlist-properties>div{display:flex;gap:7px;align-items:center}
+.setlist-properties dt{font-size:.84rem}
+.setlist-properties dd{margin:0;font-weight:700}
+@media(max-width:600px){#view-songs .song-tempo-modes{grid-template-columns:1fr}}
